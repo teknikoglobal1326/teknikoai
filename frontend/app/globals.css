@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #102f68;
+  --color-secondary: #155eef;
+  --color-accent: #155eef;
+  --color-accent-hover: #114ec9;
+  --color-accent-light: #eef4ff;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Roboto', Arial, sans-serif;
+}
+
+body {
+  color: #1e293b;
+  background-color: #ffffff;
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@layer base {
+  h1 {
+    font-family: 'Roboto', Arial, sans-serif;
+    font-size: 28px;
+    line-height: 1.25;
+  }
+  @media (min-width: 640px) {
+    h1 {
+      font-size: 32px;
+    }
+  }
+  h2 {
+    font-family: 'Roboto', Arial, sans-serif;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+  @media (min-width: 640px) {
+    h2 {
+      font-size: 24px;
+    }
+  }
+  h3 {
+    font-family: 'Roboto', Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.35;
+  }
+  @media (min-width: 640px) {
+    h3 {
+      font-size: 20px;
+    }
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[14px] font-semibold text-white shadow-sm transition-all duration-200;
+    background-color: var(--color-accent, #155eef);
+  }
+  .btn-primary:hover {
+    background-color: var(--color-accent-hover, #114ec9);
+    @apply shadow-md;
+  }
+  .btn-navy {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[14px] font-semibold text-white shadow-sm transition-all duration-200;
+    background-color: var(--color-primary, #102f68);
+  }
+  .btn-navy:hover {
+    background-color: var(--color-secondary, #155eef);
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#cbd5e1] bg-white px-4 py-2.5 text-[14px] font-semibold text-[#102f68] transition-colors hover:border-[#155eef] hover:bg-[#eef4ff] hover:text-[#155eef];
+  }
+  .card {
+    @apply rounded-xl border border-[#e2e8f0] bg-white shadow-sm transition-all duration-200;
+  }
+  .input-field {
+    @apply w-full rounded-lg border border-[#cbd5e1] bg-white px-3.5 py-2.5 text-[14px] text-slate-900 placeholder-slate-400 transition-colors focus:border-[#155eef] focus:outline-none focus:ring-2 focus:ring-[#155eef]/20;
+  }
+}
