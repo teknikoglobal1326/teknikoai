@@ -1,0 +1,38 @@
+warning: in the working copy of 'backend/src/models/Page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/routes/cms.routes.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/app/about/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/app/admin/dashboard/homepage/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/app/admin/dashboard/website/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/app/careers/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/app/faqs/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/app/globals.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/app/infrastructure/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/app/pages/[slug]/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/app/privacy-policy/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/app/projects/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/app/sitemap.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/app/terms-and-conditions/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/components/admin/AdminShell.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/components/public/DynamicCmsPage.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/context/SettingsContext.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/types/index.ts', LF will be replaced by CRLF the next time Git touches it
+ backend/src/models/Page.ts                     |   15 [32m+[m
+ backend/src/routes/cms.routes.ts               |   37 [32m+[m[31m-[m
+ frontend/app.zip                               |  Bin [31m4609008[m -> [32m0[m bytes
+ frontend/app/about/page.tsx                    |    4 [32m+[m
+ frontend/app/admin/dashboard/homepage/page.tsx | 1185 [32m+++++++++++++++++++++[m[31m---[m
+ frontend/app/admin/dashboard/website/page.tsx  |  512 [32m++++++++[m[31m--[m
+ frontend/app/careers/page.tsx                  |    4 [32m+[m
+ frontend/app/faqs/page.tsx                     |    4 [32m+[m
+ frontend/app/globals.css                       |  140 [32m++[m[31m-[m
+ frontend/app/infrastructure/page.tsx           |    4 [32m+[m
+ frontend/app/pages/[slug]/page.tsx             |   11 [32m+[m[31m-[m
+ frontend/app/privacy-policy/page.tsx           |    4 [32m+[m
+ frontend/app/projects/page.tsx                 |    4 [32m+[m
+ frontend/app/sitemap.ts                        |   21 [32m+[m[31m-[m
+ frontend/app/terms-and-conditions/page.tsx     |    4 [32m+[m
+ frontend/components/admin/AdminShell.tsx       |    4 [32m+[m[31m-[m
+ frontend/components/public/DynamicCmsPage.tsx  |  127 [32m+[m[31m--[m
+ frontend/context/SettingsContext.tsx           |    2 [32m+[m
+ frontend/types/index.ts                        |    2 [32m+[m
+ 19 files changed, 1723 insertions(+), 361 deletions(-)

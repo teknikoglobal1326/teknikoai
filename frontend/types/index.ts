@@ -1,3 +1,4 @@
+import type { VisualDesign } from './visualDesign';
 export type RoleName =
   | 'Super Admin'
   | 'Admin'
@@ -175,6 +176,7 @@ export interface Banner {
 }
 
 export interface PageContent {
+  visualDesign?: VisualDesign | null;
   _id: string;
   title: string;
   slug: string;

@@ -1,4 +1,8 @@
 import mongoose, { Document, Schema } from 'mongoose';
+import { isVisualDesign } from '../utils/visualDesign';
+
+// Internal reserved section. No persisted schema fields or collections are added.
+export const VISUAL_SECTION = '__tekniko_visual_design_v1__';
 
 export interface IPage extends Document {
   title: string;
@@ -48,5 +52,16 @@ const pageSchema = new Schema<IPage>(
   },
   { timestamps: true }
 );
+
+// Return normal legacy sections and a separate API-only design property.
+pageSchema.set('toJSON', { transform: (_doc: unknown, ret: any) => {
+  const sections = Array.isArray(ret.sections) ? ret.sections : [];
+  const marker = sections.find((s: any) => s.heading === VISUAL_SECTION);
+  ret.sections = sections.filter((s: any) => s.heading !== VISUAL_SECTION);
+  if (marker) {
+    try { const design: unknown = JSON.parse(marker.body); if (isVisualDesign(design)) ret.visualDesign = design; } catch { /* retain legacy content if corrupt */ }
+  }
+  return ret;
+} });
 
 export const Page = mongoose.model<IPage>('Page', pageSchema);

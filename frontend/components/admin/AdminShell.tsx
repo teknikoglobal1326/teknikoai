@@ -140,7 +140,7 @@ export function AdminShell({
         <nav className="flex-1 space-y-1 overflow-y-auto px-2.5 py-3">
           {ADMIN_LINKS.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.href;
+            const active = pathname?.replace(/^\/india(?=\/|$)/, '/admin') === item.href;
             return (
               <Link
                 key={item.href}
@@ -191,7 +191,7 @@ export function AdminShell({
               <Menu className="h-5 w-5" />
             </button>
             <div>
-              <h1 className="text-[28px] font-bold leading-tight text-[#102f68] sm:text-[30px]">{title}</h1>
+              <h1 className="font-bold leading-tight text-[#102f68]">{title}</h1>
               {subtitle && <p className="text-[12px] text-slate-500">{subtitle}</p>}
             </div>
           </div>
