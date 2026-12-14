@@ -26,7 +26,7 @@ export function uniqueColors(values: unknown[], limit = 150): string[] {
     if (hex) out.add(hex);
     if (out.size >= limit) break;
   }
-  return [...out];
+  return Array.from(out);
 }
 export function documentColors(design: VisualDesign): string[] {
   const colors: unknown[] = [];
