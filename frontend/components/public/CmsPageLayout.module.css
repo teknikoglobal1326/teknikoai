@@ -1,0 +1,36 @@
+/* Respond to the actual page/preview width, not the admin browser viewport. */
+.viewport { container-type: inline-size; }
+.gutters { padding-inline: 1rem; }
+.cardGrid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 1.25rem; }
+@container (min-width: 640px) {
+  .gutters { padding-inline: 1.5rem; }
+  .cardGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .viewport .cta { flex-direction: row; align-items: center; }
+}
+@container (min-width: 1024px) {
+  .gutters { padding-inline: 2rem; }
+  .cardGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Editor-only controls; public cards keep their existing responsive layout. */
+.editableGrid { gap: .75rem; }
+.cardToolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .25rem; padding: .35rem .4rem; border-radius: .65rem .65rem 0 0;
+  background: #eff6ff; color: #102f68; border-bottom: 1px solid #bfdbfe;
+  font-size: 12px;
+}
+.cardHandle {
+  display: inline-flex; align-items: center; gap: .2rem; min-width: 0;
+  cursor: grab; font-weight: 600; padding: .2rem; border-radius: .25rem;
+}
+.cardHandle:active { cursor: grabbing; }
+.cardHandle[aria-pressed='true'] { background: #dbeafe; color: #1d4ed8; }
+.cardHandle:disabled { cursor: not-allowed; }
+.directionButtons { display: flex; align-items: center; gap: .1rem; }
+.directionButtons button { display: grid; place-items: center; padding: .3rem; border-radius: .25rem; }
+.directionButtons button:not(:disabled):hover { background: #dbeafe; }
+.directionButtons button:disabled { opacity: .25; cursor: not-allowed; }
+.cardSelection { flex-basis: 100%; color: #1d4ed8; font-size: 12px; }
+.placeButton { flex-basis: 100%; padding: .25rem .5rem; border: 1px dashed #2563eb; color: #1d4ed8; border-radius: .25rem; font-size: 12px; }
+.gridInfo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .5rem; background: #f8fafc; color: #475569; border-radius: .35rem; font-size: 12px; }

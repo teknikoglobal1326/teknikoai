@@ -113,6 +113,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   }, [refreshSettings]);
 
   useEffect(() => {
+    // CMS pages own their title via Next metadata and the CMS renderer.
+    if (document.querySelector('[data-cms-page]')) return;
     const title = [settings.siteName, settings.tagline].filter(Boolean).join(' – ');
     document.title = title || 'TeknikoAI';
   }, [pathname, settings.siteName, settings.tagline]);
