@@ -42,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   } catch { /* keep existing static entries if API is unavailable */ }
   const cmsRoutes = new Set(['/about', '/careers', '/faqs', '/infrastructure', '/privacy-policy', '/projects', '/terms-and-conditions']);
   const allRoutes = new Set([...routes.filter(route => !complete || !cmsRoutes.has(route)), ...published.map(cmsPageUrl)]);
-  return [...allRoutes].map((route) => ({
+  return Array.from(allRoutes).map((route) => ({
     url: `${siteUrl}${route}`,
     lastModified: new Date(),
     changeFrequency: 'weekly',

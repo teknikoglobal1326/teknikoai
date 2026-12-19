@@ -1,5 +1,7 @@
 'use client';
 
+import './home-glass.css';
+import { HomeTechnologyBackdrop, InteractiveProcessor } from './HomeTechnologyMotion';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -32,7 +34,6 @@ const HERO_CONFIG = {
   headingLine2: 'AI & Tech Skills',
   description:
     'Get expert-led training, hands-on projects, and placement support to kickstart your career.',
-  backgroundImage: '/banners/hero-ai-bg.png',
   primaryCtaText: 'Explore Courses',
   primaryCtaUrl: '/courses',
   secondaryCtaText: 'Book Free Demo',
@@ -72,9 +73,26 @@ export default function HomePage() {
   useEffect(() => {
     apiRequest<BootstrapData>('/settings/bootstrap', { skipAuth: true })
       .then((res) => setData(res.data))
-      .catch(() => {})
+      .catch(() => setData(null))
       .finally(() => setLoading(false));
   }, []);
+
+  // Reveal sections once when they enter the viewport; never hide content while waiting.
+  useEffect(() => {
+    if (loading || typeof IntersectionObserver === 'undefined' ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.setAttribute('data-motion-revealed', 'true');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0 });
+    document.querySelectorAll('.glass-home main > section:not(.glass-hero)').forEach((section) => {
+      if (!section.hasAttribute('data-motion-revealed')) observer.observe(section);
+    });
+    return () => observer.disconnect();
+  }, [loading, data]);
 
   const handleNewsletter = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +112,7 @@ export default function HomePage() {
 
   if (loading) {
     return (
-      <PublicShell>
+      <PublicShell homeGlass>
         <div className="mx-auto max-w-7xl animate-pulse space-y-8 px-4 py-16 sm:px-6 lg:px-8">
           <div className="h-80 rounded-2xl bg-[#eef4ff]" />
           <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
@@ -114,171 +132,34 @@ export default function HomePage() {
   const banners = data?.banners || [];
   const activeBanner = banners[activeBannerIdx] || banners[0];
 
+  const sectionHero = sections.find(s => s.type === 'hero');
   const renderHeroSection = (key: string) => {
-    const rawBg = activeBanner?.desktopImage;
-    const heroBgImage =
-      rawBg && !rawBg.includes('images.unsplash.com')
-        ? rawBg.startsWith('/banners/')
-          ? rawBg
-          : resolveMediaUrl(rawBg)
-        : HERO_CONFIG.backgroundImage;
-
-    const badgeText =
-      activeBanner?.badgeText &&
-      activeBanner.badgeText !== 'Admissions Open • New Batches Starting Every Monday'
-        ? activeBanner.badgeText
-        : HERO_CONFIG.badgeText;
-
-    const customHeading =
-      activeBanner?.heading &&
-      activeBanner.heading !== 'Master Practical Tech Skills & Launch Your IT Career' &&
-      activeBanner.heading !== `${HERO_CONFIG.headingLine1} ${HERO_CONFIG.headingLine2}`
-        ? activeBanner.heading
-        : null;
-
-    const description =
-      activeBanner?.description &&
-      !activeBanner.description.startsWith('Learn Full Stack Development, Data Analytics, Python, Tally Prime')
-        ? activeBanner.description
-        : HERO_CONFIG.description;
-
-    const primaryCtaText = activeBanner?.ctaText || HERO_CONFIG.primaryCtaText;
-    const primaryCtaUrl = activeBanner?.ctaUrl || HERO_CONFIG.primaryCtaUrl;
-    const secondaryCtaText =
-      activeBanner?.secondaryCtaText && activeBanner.secondaryCtaText !== 'Apply Online'
-        ? activeBanner.secondaryCtaText
-        : HERO_CONFIG.secondaryCtaText;
+    const badgeText = activeBanner?.badgeText || sectionHero?.subtitle;
+    const customHeading = activeBanner?.heading || sectionHero?.title;
+    const description = activeBanner?.description || sectionHero?.description;
+    const primaryCtaText = activeBanner?.ctaText || sectionHero?.ctaText || HERO_CONFIG.primaryCtaText;
+    const primaryCtaUrl = activeBanner?.ctaUrl || sectionHero?.ctaUrl || HERO_CONFIG.primaryCtaUrl;
+    const secondaryCtaText = activeBanner?.secondaryCtaText || HERO_CONFIG.secondaryCtaText;
     const secondaryCtaUrl = activeBanner?.secondaryCtaUrl || HERO_CONFIG.secondaryCtaUrl;
 
     return (
-      <section
-        key={key}
-        className="relative overflow-hidden border-b border-[#e2ebff] bg-[#f6f9ff]"
-      >
-        {/* Seamless deep-blue backdrop for ultra-wide screens */}
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[35%] bg-gradient-to-b from-[#013996] via-[#0142a4] to-[#002870] lg:block" />
-
-        <div className="relative mx-auto max-w-[1440px]">
-          {/* Desktop Background Image (Right Side) */}
-          <img
-            src={heroBgImage}
-            alt={customHeading || `${HERO_CONFIG.headingLine1} ${HERO_CONFIG.headingLine2}`}
-            onError={(e) => {
-              if (!e.currentTarget.src.endsWith(HERO_CONFIG.backgroundImage)) {
-                e.currentTarget.src = HERO_CONFIG.backgroundImage;
-              }
-            }}
-            className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto max-w-none select-none object-cover object-right lg:block"
-            style={{
-              WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 22%, black 100%)',
-              maskImage: 'linear-gradient(to right, transparent 0%, black 22%, black 100%)',
-            }}
-          />
-
-          {/* Soft left fade so text always stays crisp */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[56%] bg-gradient-to-r from-[#f6f9ff] via-[#f6f9ff]/95 via-75% to-transparent lg:block" />
-
-          {/* Subtle dot pattern in bottom-left */}
-          <div
-            className="pointer-events-none absolute bottom-4 left-4 h-20 w-24 opacity-45"
-            style={{
-              backgroundImage: 'radial-gradient(#93b6ff 2px, transparent 2px)',
-              backgroundSize: '12px 12px',
-            }}
-          />
-
-          <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:flex lg:min-h-[540px] lg:items-center lg:px-8 lg:py-14">
-            <div className="max-w-[620px]">
-              <span className="inline-flex items-center rounded-full bg-[#cfe2ff] px-5 py-1.5 text-[14px] font-semibold text-[#0b57d0] sm:text-[16px]">
-                {badgeText}
-              </span>
-
-              <h1 className="mt-4 text-[36px] font-extrabold leading-[1.12] tracking-tight text-[#081b4b] sm:text-[46px] lg:text-[52px]">
-                {customHeading ? (
-                  customHeading
-                ) : (
-                  <>
-                    <span className="block">{HERO_CONFIG.headingLine1}</span>
-                    <span className="block text-[#0057ff]">{HERO_CONFIG.headingLine2}</span>
-                  </>
-                )}
-              </h1>
-
-              <p className="mt-4 max-w-[540px] text-[15px] leading-relaxed text-[#334155] sm:text-[17px]">
-                {description}
-              </p>
-
-              <div className="mt-7 grid grid-cols-2 gap-4 sm:flex sm:flex-wrap sm:items-center sm:gap-0">
-                {HERO_CONFIG.features.map((feat, idx) => {
-                  const Icon = feat.icon;
-                  return (
-                    <React.Fragment key={feat.label}>
-                      {idx > 0 && (
-                        <div className="hidden h-8 w-px bg-[#cbd5e1] sm:mx-4 sm:block" />
-                      )}
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e3edff] text-[#0057ff]">
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <span className="whitespace-pre-line text-[12.5px] font-semibold leading-tight text-[#0f172a]">
-                          {feat.label}
-                        </span>
-                      </div>
-                    </React.Fragment>
-                  );
-                })}
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Link
-                  href={primaryCtaUrl}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0057ff] px-7 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-[#0057ff]/25 transition hover:bg-[#0046d5]"
-                >
-                  <span>{primaryCtaText}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href={secondaryCtaUrl}
-                  className="inline-flex items-center justify-center gap-2.5 rounded-full border-[1.5px] border-[#0057ff] bg-white px-6 py-3 text-[15px] font-semibold text-[#0057ff] shadow-sm transition hover:bg-[#eef4ff]"
-                >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0057ff] text-white">
-                    <Play className="ml-0.5 h-2.5 w-2.5 fill-white" />
-                  </span>
-                  <span>{secondaryCtaText}</span>
-                </Link>
-              </div>
-
-              {banners.length > 1 && (
-                <div className="mt-6 flex gap-2">
-                  {banners.map((b, idx) => (
-                    <button
-                      key={b._id}
-                      type="button"
-                      onClick={() => setActiveBannerIdx(idx)}
-                      className={`h-2 rounded-full transition-all ${
-                        idx === activeBannerIdx ? 'w-8 bg-[#0057ff]' : 'w-2 bg-[#93b6ff]'
-                      }`}
-                      aria-label={`Banner ${idx + 1}`}
-                    />
-                  ))}
-                </div>
-              )}
+      <section key={key} className="glass-hero">
+        <div className="glass-hero-inner">
+          <InteractiveProcessor />
+          <div className="glass-hero-copy">
+            {badgeText && <span className="glass-eyebrow">{badgeText}</span>}
+            <h1>{customHeading || 'TeknikoAI'}</h1>
+            {description && <p>{description}</p>}
+            <div className="glass-actions">
+              <Link href={primaryCtaUrl} className="btn-primary">{primaryCtaText}<ArrowRight size={16}/></Link>
+              <Link href={secondaryCtaUrl} className="btn-outline">{secondaryCtaText}<ArrowRight size={16}/></Link>
             </div>
-
-            {/* Mobile visual preview */}
-            <div className="mt-8 lg:hidden">
-              <img
-                src={heroBgImage}
-                alt={customHeading || `${HERO_CONFIG.headingLine1} ${HERO_CONFIG.headingLine2}`}
-                onError={(e) => {
-                  if (!e.currentTarget.src.endsWith(HERO_CONFIG.backgroundImage)) {
-                    e.currentTarget.src = HERO_CONFIG.backgroundImage;
-                  }
-                }}
-                className="mx-auto w-full max-w-md rounded-2xl shadow-lg"
-              />
-            </div>
+            {banners.length > 1 && <div className="glass-dots">{banners.map((b, idx) => <button key={b._id} type="button" aria-label={`Banner ${idx + 1}`} aria-pressed={idx === activeBannerIdx} onClick={() => setActiveBannerIdx(idx)} />)}</div>}
           </div>
+
+        </div>
+        <div className="glass-feature-strip">
+          {HERO_CONFIG.features.map(({icon: Icon, label}) => <div key={label}><Icon size={22}/><span>{label.replace(/\n/g, ' ')}</span></div>)}
         </div>
       </section>
     );
@@ -361,18 +242,18 @@ export default function HomePage() {
                   {section.ctaText || 'All Categories'} <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
-              <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+              <div className="mt-8 glass-domain-grid">
                 {(data?.categories || []).slice(0, 12).map((cat) => (
                   <Link
                     key={cat._id}
                     href={`/courses?category=${cat.slug}`}
-                    className="card group flex flex-col items-start p-4 hover:border-[#155eef] hover:shadow-md"
+                    className="card glass-domain group"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#eef4ff] text-[#155eef] transition-colors group-hover:bg-[#155eef] group-hover:text-white">
-                      <BookOpen className="h-4 w-4" />
-                    </div>
+                    <div className="glass-domain-image">{cat.image ? <img src={resolveMediaUrl(cat.image)} alt="" /> : <BookOpen size={28} />}</div>
+                    <div className="glass-domain-copy">
                     <h3 className="mt-3 text-[16px] font-semibold text-[#102f68] group-hover:text-[#155eef]">{cat.name}</h3>
-                    <p className="mt-1 line-clamp-2 text-[12px] text-slate-500">{cat.description}</p>
+                    <p className="mt-1 line-clamp-2 text-[12px] text-slate-500">{cat.description}</p><ArrowRight size={16} className="glass-domain-arrow"/>
+                    </div>
                   </Link>
                 ))}
               </div>
@@ -872,12 +753,13 @@ export default function HomePage() {
   };
 
   return (
-    <PublicShell>
+    <PublicShell homeGlass>
+      <HomeTechnologyBackdrop />
       {sections.length > 0 ? (
         sections.map((section) => renderSection(section))
       ) : (
         <>
-          {renderHeroSection('hero-fallback')}
+          {data && renderHeroSection('hero-fallback')}
           <div className="mx-auto max-w-3xl px-4 py-14 text-center">
             <Users className="mx-auto h-10 w-10 text-[#155eef]" />
             <h2 className="mt-3 text-[22px] font-bold text-[#102f68] sm:text-[24px]">
