@@ -9,10 +9,9 @@ export function legacyText(design:VisualDesign|undefined|null,key:string,color?:
  const t=design?.legacyTypography?.[key]; return {...textCss(t),color:t?.color??color};
 }
 export function remapTypography<T extends {visualDesign?:VisualDesign|null}>(page:T, map:(key:string)=>string|null):T {
- const design=page.visualDesign;if(!design?.legacyTypography)return page;
- const next:Record<string,TextStyle>={};
- for(const [key,style] of Object.entries(design.legacyTypography)){const dest=map(key);if(dest!==null)next[dest]=style;}
- return {...page,visualDesign:{...design,legacyTypography:next}};
+ const design=page.visualDesign;if(!design||(!design.legacyTypography&&!design.legacyImages))return page;
+ const remap=<V,>(styles:Record<string,V>)=>Object.fromEntries(Object.entries(styles).flatMap(([key,style])=>{const dest=map(key);return dest===null?[]:[[dest,style]];})) as Record<string,V>;
+ return {...page,visualDesign:{...design,...(design.legacyTypography?{legacyTypography:remap(design.legacyTypography)}:{}),...(design.legacyImages?{legacyImages:remap(design.legacyImages)}:{})}};
 }
 export function moveSectionKey(key:string, map:(index:number,rest:string)=>string|null):string|null {
  const m=/^section\.(\d+)\.(.+)$/.exec(key);return m?map(Number(m[1]),m[2]):key;

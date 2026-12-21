@@ -1,0 +1,9 @@
+export type Language='en'|'hi'|'hinglish';
+export type ChatContext={courseSlug?:string;interest?:string;level?:string;pending?:'course'|'recommendation';topic?:'fee'|'duration'|'eligibility'|'syllabus'|'certificate'|'mode'|'details';language?:Language;candidateSlugs?:string[];budget?:number;mode?:'Online'|'Offline'|'Hybrid'};
+export type Card={name:string;slug:string;duration?:string;fee?:number;level?:string;mode?:string;description?:string};
+export type ChatLink={label:string;href:string};
+export type Source={label:string;method:'exact'|'semantic'|'catalog'|'settings';score?:number;matched?:string[]};
+export type Generation={mode:'retrieval';reason:string};
+export type Reply={text:string;intent:string;context:ChatContext;cards:Card[];links:ChatLink[];suggestions:string[];unanswered:boolean;source?:Source;generation?:Generation};
+export type ChatMessage={id:string;role:'user'|'assistant';text:string;language?:Language;cards?:Card[];links?:ChatLink[];suggestions?:string[];source?:Source;generation?:Generation};
+export type Config={enabled:boolean;collectUnanswered:boolean;engineVersion?:string};

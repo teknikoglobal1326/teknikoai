@@ -22,7 +22,7 @@ export default function LegacyColorEditor({design,onChange,disabled}:{design?:Vi
   <ColorPaletteProvider design={design||emptyDesign()}><div className={css.legacyColorGroups}>
    {groups.map((group,index)=><details key={group.title} open={index===0?true:undefined}><summary>{group.title}</summary><div>{group.fields.map(([key,label])=><ColorField key={key} label={label} value={current[key]??LEGACY_COLORS[key]} transparent={key==='sectionBackground'||key==='mainBackground'||key==='cardBackground'||key==='ctaBackground'||key==='pageBackground'} onChange={color=>onChange(nextDesign({...current,[key]:color}))}/>)}</div></details>)}
   </div></ColorPaletteProvider>
-  {appearance&&<button type="button" className="btn-outline mt-3" onClick={()=>onChange(design?.legacyTypography?nextDesign({}):null)}>Reset to website default colors</button>}
+  {appearance&&<button type="button" className="btn-outline mt-3" onClick={()=>onChange((design?.legacyTypography||design?.legacyImages)?nextDesign({}):null)}>Reset to website default colors</button>}
   </fieldset>
  </section>;
 }

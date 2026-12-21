@@ -14,6 +14,8 @@ export type Shadow = { x:number; y:number; blur:number; spread:number; color:str
 export const DEFAULT_SHADOW:Shadow={x:0,y:6,blur:20,spread:0,color:'#0f172a',opacity:16};
 export type TextStyle = { font?:Font; size?:number; weight?:number; color?:string; align?:'left'|'center'|'right'|'justify'; lineHeight?:number; spacing?:number; italic?:boolean; decoration?:'none'|'underline'|'line-through' };
 export type LegacyTypography = Record<string,TextStyle>;
+export type LegacyImageStyle = { width:number; unit:'%'|'px'; height:'default'|'auto'|number; align:'left'|'center'|'right'; fit:'default'|'cover'|'contain'|'fill'; position:'center'|'top'|'bottom'|'left'|'right'|'top left'|'top right'|'bottom left'|'bottom right' };
+export type LegacyImages = Record<string,LegacyImageStyle>;
 export type ElementStyle = { font:Font; size:number; weight:number; color:string; background:string; align:'left'|'center'|'right'|'justify'; lineHeight:number; spacing:number; padding:number; radius:number; border:number; borderColor:string; shadow:boolean; opacity:number; fit:'cover'|'contain'|'fill'; imagePosition:'center'|'top'|'bottom'|'left'|'right'; imageHeight:number; fill?:Fill; paddingSides?:Sides; borderStyle?:'solid'|'dashed'|'dotted'|'double'; shadowDetail?:Shadow; verticalAlign?:'top'|'center'|'bottom'; italic?:boolean; decoration?:'none'|'underline'|'line-through'; cardDescriptionColor?:string; cardDescriptionSize?:number; textParts?:Partial<Record<"description"|"tag"|"meta",TextStyle>> };
 export type DesignElement = { id:string; kind:Kind; text:string; description:string; src:string; href:string; alt:string; tag:string; meta:string; style:ElementStyle; layouts:Record<Device,Rect>; styles?:Partial<Record<Device,ElementStyle>> };
 // Optional color-only mode for original CMS layouts. Stored in the existing design JSON.
@@ -24,7 +26,7 @@ export const LEGACY_COLORS = {
  ctaBackground:'#eef4ff', ctaHeading:'#102f68', ctaText:'#475569', buttonBackground:'#155eef', buttonText:'#ffffff',
 } as const;
 export type LegacyAppearance = Partial<Record<keyof typeof LEGACY_COLORS,string>>;
-export type VisualDesign = { version:1; legacyAppearance?:LegacyAppearance; legacyTypography?:LegacyTypography; background:string; fill?:Fill; deviceBackgrounds?:Partial<Record<Device,{color:string;fill?:Fill}>>; height:Record<Device,number>; elements:DesignElement[] };
+export type VisualDesign = { version:1; legacyAppearance?:LegacyAppearance; legacyTypography?:LegacyTypography; legacyImages?:LegacyImages; background:string; fill?:Fill; deviceBackgrounds?:Partial<Record<Device,{color:string;fill?:Fill}>>; height:Record<Device,number>; elements:DesignElement[] };
 export const LIMIT=150;
 export const MAX_HEIGHT=30000;
 export const DEFAULT_STYLE:ElementStyle={font:'Roboto',size:14,weight:400,color:'#102f68',background:'transparent',align:'left',lineHeight:1.5,spacing:0,padding:12,radius:0,border:0,borderColor:'#cbd5e1',shadow:false,opacity:100,fit:'cover',imagePosition:'center',imageHeight:150};
@@ -44,6 +46,10 @@ export function validTextStyle(v:unknown):v is TextStyle {
  });
 }
 export function validTypographyKey(k:string){return /^(title|subtitle|main|ctaHeading|ctaText|contactButton|applyButton|section\.(0|[1-9]\d{0,3})\.(heading|body|card\.(0|[1-9]\d{0,3})\.(title|description|tag|meta)))$/.test(k);}
+export function validImageStyle(s:unknown):s is LegacyImageStyle {
+ return obj(s)&&one(s.unit,['%','px'])&&num(s.width,s.unit==='%'?5:24,s.unit==='%'?100:1600)&& (one(s.height,['default','auto'])||num(s.height,40,1600))&&one(s.align,['left','center','right'])&&one(s.fit,['default','cover','contain','fill'])&&one(s.position,['center','top','bottom','left','right','top left','top right','bottom left','bottom right']);
+}
+export function validImageKey(k:string){return /^(hero|section\.(0|[1-9]\d{0,3})\.(image|card\.(0|[1-9]\d{0,3})\.image))$/.test(k);}
 function validStyle(s:unknown):s is ElementStyle { return obj(s)&&one(s.font,FONTS)&&num(s.size,8,180)&&one(s.weight,[100,200,300,400,500,600,700,800,900])&&validColor(s.color)&&validColor(s.background)&&one(s.align,['left','center','right','justify'])&&num(s.lineHeight,0.8,3)&&num(s.spacing,-4,20)&&num(s.padding,0,100)&&num(s.radius,0,200)&&num(s.border,0,20)&&validColor(s.borderColor)&&typeof s.shadow==='boolean'&&num(s.opacity,0,100)&&one(s.fit,['cover','contain','fill'])&&one(s.imagePosition,['center','top','bottom','left','right'])&&num(s.imageHeight,30,1000)
  &&(s.fill===undefined||validFill(s.fill))&&(s.paddingSides===undefined||validSides(s.paddingSides))&&(s.borderStyle===undefined||one(s.borderStyle,['solid','dashed','dotted','double']))&&(s.shadowDetail===undefined||validShadow(s.shadowDetail))&&(s.verticalAlign===undefined||one(s.verticalAlign,['top','center','bottom']))&&(s.italic===undefined||typeof s.italic==='boolean')&&(s.decoration===undefined||one(s.decoration,['none','underline','line-through']))&&(s.cardDescriptionColor===undefined||validColor(s.cardDescriptionColor))&&(s.cardDescriptionSize===undefined||num(s.cardDescriptionSize,8,180))&&(s.textParts===undefined||(obj(s.textParts)&&Object.entries(s.textParts).every(([k,v])=>one(k,["description","tag","meta"])&&validTextStyle(v)))); }
 export function isVisualDesign(v:unknown):v is VisualDesign {
@@ -51,6 +57,7 @@ export function isVisualDesign(v:unknown):v is VisualDesign {
  if(v.fill!==undefined&&!validFill(v.fill))return false;
  if(v.legacyAppearance!==undefined){const a=v.legacyAppearance;if(!obj(a)||v.elements.length!==0||!Object.entries(a).every(([k,c])=>Object.prototype.hasOwnProperty.call(LEGACY_COLORS,k)&&validColor(c)))return false;}
  if(v.legacyTypography!==undefined&&(!obj(v.legacyAppearance)||!obj(v.legacyTypography)||Object.keys(v.legacyTypography).length>2000||!Object.entries(v.legacyTypography).every(([k,t])=>validTypographyKey(k)&&validTextStyle(t))))return false;
+ if(v.legacyImages!==undefined&&(!obj(v.legacyAppearance)||!obj(v.legacyImages)||Object.keys(v.legacyImages).length>2000||!Object.entries(v.legacyImages).every(([k,s])=>validImageKey(k)&&validImageStyle(s))))return false;
  if(v.deviceBackgrounds!==undefined){const b=v.deviceBackgrounds;if(!obj(b)||!DEVICES.every(d=>{const entry=b[d];return entry===undefined||(obj(entry)&&validColor(entry.color)&&(entry.fill===undefined||validFill(entry.fill)));}))return false;}
  const h=v.height; if(!DEVICES.every(d=>num(h[d],200,MAX_HEIGHT)))return false;
  const ids=new Set<string>();

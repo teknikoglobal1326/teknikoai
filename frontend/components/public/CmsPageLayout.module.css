@@ -34,3 +34,16 @@
 .cardSelection { flex-basis: 100%; color: #1d4ed8; font-size: 12px; }
 .placeButton { flex-basis: 100%; padding: .25rem .5rem; border: 1px dashed #2563eb; color: #1d4ed8; border-radius: .25rem; font-size: 12px; }
 .gridInfo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .5rem; background: #f8fafc; color: #475569; border-radius: .35rem; font-size: 12px; }
+
+/* A page's explicit CMS colors override global glass defaults. Unset colors
+   still inherit the existing public theme exactly. */
+:global(.glass-home) .viewport.viewport [style*="--cms-custom-color:"] {
+  color: var(--cms-custom-color) !important;
+}
+:global(.glass-home) .viewport.viewport[style*="--cms-custom-background:"],
+:global(.glass-home) .viewport.viewport [style*="--cms-custom-background:"] {
+  background: var(--cms-custom-background) !important;
+}
+:global(.glass-home) .viewport.viewport [style*="--cms-custom-border:"] {
+  border-color: var(--cms-custom-border) !important;
+}

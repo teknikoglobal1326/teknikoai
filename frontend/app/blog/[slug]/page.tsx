@@ -1,59 +1,81 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Calendar, User } from 'lucide-react';
 import { PublicShell } from '@/components/public/PublicShell';
-import { apiRequest, resolveMediaUrl } from '@/services/api';
+import { apiRequest } from '@/services/api';
+import { BlogMedia, blogDate, type BlogRecord } from '@/app/blog/BlogMedia';
+import styles from '@/app/blog/Blog.module.css';
 
 export default function BlogDetailPage({ params }: { params: { slug: string } }) {
-  const [blog, setBlog] = useState<any | null>(null);
+  const [blog, setBlog] = useState<BlogRecord | null>(null);
   const [loading, setLoading] = useState(true);
+  const [retry, setRetry] = useState(0);
+  const [error, setError] = useState(false);
+
+  // A new article starts below the navbar, not at the previous listing's scroll offset.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [params.slug]);
 
   useEffect(() => {
-    apiRequest<any>(`/blogs/${params.slug}`, { skipAuth: true })
-      .then((res) => setBlog(res.data))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [params.slug]);
+    const controller = new AbortController();
+    setLoading(true);
+    setBlog(null);
+    setError(false);
+    apiRequest<BlogRecord>(`/blogs/${encodeURIComponent(params.slug)}`, { skipAuth: true, signal: controller.signal })
+      .then((res) => { if (!controller.signal.aborted) setBlog(res.data || null); })
+      .catch(() => { if (!controller.signal.aborted) setError(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [params.slug, retry]);
+
+  const date = blog ? blogDate(blog) : null;
 
   return (
     <PublicShell>
-      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        <Link href="/blog" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#102f68] hover:text-[#155eef]">
-          <ArrowLeft className="h-4 w-4" /> Back to Articles
-        </Link>
+      <div className={styles.detailPage}>
+        <nav aria-label="Article navigation" className={styles.breadcrumb}>
+          <Link href="/blog" className={styles.backLink}><ArrowLeft size={17} aria-hidden="true" /> Back to articles</Link>
+        </nav>
 
         {loading ? (
-          <div className="mt-6 h-80 animate-pulse rounded-xl bg-slate-200" />
+          <div className={styles.articleSkeleton} aria-busy="true" aria-label="Loading article">
+            <span /><span /><div />
+          </div>
         ) : !blog ? (
-          <div className="card mt-8 p-8 text-center text-[14px]">Article not found.</div>
+          <div className={styles.emptyState} role={error ? 'alert' : undefined}>
+            <h1>{error ? 'Unable to load this article' : 'Article not found'}</h1>
+            {error && <button className={styles.action} type="button" onClick={() => setRetry(v => v + 1)}>Try again</button>}
+            <Link className={styles.readLink} href="/blog">Browse articles</Link>
+          </div>
         ) : (
-          <article className="mt-6 space-y-6">
-            <span className="rounded bg-[#eef4ff] px-3 py-1 text-[12px] font-bold text-[#155eef]">{blog.category}</span>
-            <h1 className="text-[28px] font-bold text-[#102f68] sm:text-[32px]">{blog.title}</h1>
-            <div className="flex flex-wrap gap-5 text-[12px] text-slate-500">
-              <span className="flex items-center gap-1.5"><User className="h-4 w-4 text-[#155eef]" /> {blog.authorName}</span>
-              <span className="flex items-center gap-1.5">
-                <Calendar className="h-4 w-4 text-[#155eef]" />
-                {new Date(blog.publishedAt || blog.createdAt).toLocaleDateString('en-IN', { dateStyle: 'long' })}
-              </span>
+          <article className={styles.article}>
+            <div className={styles.articleHeader}>
+              {blog.category && <span className={styles.category}>{blog.category}</span>}
+              <h1>{blog.title}</h1>
+              {(blog.authorName || date) && (
+                <div className={styles.articleMeta}>
+                  {blog.authorName && <span><User size={17} aria-hidden="true" />{blog.authorName}</span>}
+                  {date && <time dateTime={date.iso}><Calendar size={17} aria-hidden="true" />{date.label}</time>}
+                </div>
+              )}
             </div>
-            {blog.featuredImage && (
-              <img src={resolveMediaUrl(blog.featuredImage)} alt={blog.title} className="max-h-96 w-full rounded-2xl object-cover" />
-            )}
-            <div className="card p-6 sm:p-8">
-              <div className="whitespace-pre-line text-[14px] leading-relaxed text-slate-700">{blog.content}</div>
+
+            <BlogMedia blog={blog} detail />
+
+            <div className={styles.articleBody}>
+              <div className={styles.articleText}>{blog.content}</div>
+              {!!blog.tags?.length && (
+                <div className={styles.tags} aria-label="Article topics">
+                  {blog.tags.map((tag, index) => <span key={`${tag}-${index}`}>#{tag}</span>)}
+                </div>
+              )}
             </div>
-            {blog.tags && blog.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {blog.tags.map((tag: string) => (
-                  <span key={tag} className="rounded-full bg-[#eef4ff] px-3 py-1 text-[12px] font-medium text-[#102f68]">
-                    #{tag}
-                  </span>
-                ))}
-              </div>
-            )}
+            <div className={styles.articleBottom}>
+              <Link href="/blog" className={styles.backLink}><ArrowLeft size={17} aria-hidden="true" /> Browse all articles</Link>
+            </div>
           </article>
         )}
       </div>

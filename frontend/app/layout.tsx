@@ -3,6 +3,7 @@ import './globals.css';
 import './home-glass.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { SettingsProvider } from '@/context/SettingsContext';
+import Chatbot from '@/components/chatbot/Chatbot';
 
 export const metadata: Metadata = {
   title: {
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen bg-white font-sans text-[14px] text-slate-800 antialiased">
         <SettingsProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>{children}<Chatbot /></AuthProvider>
         </SettingsProvider>
       </body>
     </html>
