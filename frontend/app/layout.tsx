@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './home-glass.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { SettingsProvider } from '@/context/SettingsContext';
 

@@ -1,0 +1,70 @@
+/* Homepage-only glass navigation. Other public pages retain their existing theme. */
+:global(.glass-home) > .header {
+  width: min(calc(100% - 40px), 1320px);
+  margin: 12px auto 0;
+  top: 10px;
+  border: 1px solid rgba(173, 242, 255, .18);
+  border-radius: 14px;
+  background: rgba(9, 22, 40, .88) !important;
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: 0 8px 32px #0003;
+}
+:global(.glass-home) .topRow { padding-block: 6px; justify-content: flex-end; }
+:global(.glass-home) .topRow a { color: #b9cce1; font-size: 12px; font-weight: 400; }
+:global(.glass-home) .mainRow { min-height: 72px; gap: 20px; padding-block: 10px; }
+.brand { flex-shrink: 0; min-width: 0; }
+.logo { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; }
+:global(.glass-home) .brand span { color: #f4f8ff !important; font-size: 20px; }
+:global(.glass-home) .desktopNav { gap: clamp(4px, 1.1vw, 18px); }
+:global(.glass-home) .navLink { position: relative; white-space: nowrap; padding: 12px 5px; background: transparent !important; color: #c6d4e5 !important; font-size: 14px; font-weight: 500; border-radius: 0; }
+:global(.glass-home) .navLink:hover, :global(.glass-home) .navLink[aria-current='page'] { color: #adf2ff !important; }
+:global(.glass-home) .navLink::after { content: ''; position: absolute; bottom: 4px; left: 5px; right: 5px; height: 2px; background: #adf2ff; border-radius: 2px; transform: scaleX(0); transition: transform .2s ease; }
+:global(.glass-home) .navLink:hover::after, :global(.glass-home) .navLink[aria-current='page']::after { transform: scaleX(1); }
+:global(.glass-home) .cta { background: #155eef !important; color: white !important; border: 1px solid #73b7ff66; border-radius: 8px; white-space: nowrap; padding: 11px 19px; }
+:global(.glass-home) .cta:hover { background: #114ec9 !important; }
+:global(.glass-home) .toggle { color: #adf2ff !important; background: transparent !important; }
+:global(.glass-home) .mobilePanel { background: #0d1d32 !important; }
+@media (min-width: 1024px) and (max-width: 1199px) {
+  :global(.glass-home) .desktopNav, :global(.glass-home) .desktopCta { display: none; }
+  :global(.glass-home) .toggle, :global(.glass-home) .mobilePanel { display: block; }
+}
+@media (max-width: 600px) {
+  :global(.glass-home) > .header { width: calc(100% - 20px); margin-top: 8px; }
+  :global(.glass-home) .topRow { justify-content: flex-start; }
+  :global(.glass-home) .topRow > div { gap: 8px 14px; }
+  :global(.glass-home) .mainRow { min-height: 60px; }
+}
+
+/* Strongly scoped homepage layout; no filled navigation pills. */
+:global(.glass-home) > .header { width: min(calc(100% - 48px), 1320px); overflow: visible; }
+:global(.glass-home) > .header .mainRow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(24px, 3vw, 48px); padding: 14px clamp(20px, 3vw, 48px); min-height: 76px; }
+:global(.glass-home) > .header .topRow { padding-inline: clamp(20px, 3vw, 48px); justify-content: flex-start; }
+:global(.glass-home) > .header .brand { gap: 12px; }
+.logo { width: 40px; height: 40px; object-fit: contain; flex: none; border-radius: 9px; }
+:global(.glass-home) > .header .desktopNav { justify-content: center; gap: clamp(18px, 2.2vw, 34px); }
+:global(.glass-home) > .header .navLink { background: none !important; background-color: transparent !important; padding: 12px 0; color: #dbe6f4 !important; font-size: 14px; font-weight: 500; text-decoration: none; }
+:global(.glass-home) > .header .navLink::after { left: 0; right: 0; }
+:global(.glass-home) > .header .navLink:hover, :global(.glass-home) > .header .navLink[aria-current='page'] { color: #adf2ff !important; }
+:global(.glass-home) > .header .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; font-size: 14px; font-weight: 600; }
+@media (max-width: 1199px) {
+ :global(.glass-home) > .header .mainRow { display: flex; justify-content: space-between; gap: 12px; }
+ :global(.glass-home) > .header .desktopNav, :global(.glass-home) > .header .desktopCta { display: none; }
+ :global(.glass-home) > .header .toggle, :global(.glass-home) > .header .mobilePanel { display: block; }
+}
+@media (max-width: 600px) { :global(.glass-home) > .header { width: calc(100% - 20px); } :global(.glass-home) > .header .mainRow { padding: 10px 14px; min-height: 60px; } }
+
+/* Full-width outer glass header; keep the existing inner content spacing. */
+:global(.glass-home) > .header {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  top: 0 !important;
+  left: 0;
+  right: 0;
+  border-radius: 0 !important;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  box-sizing: border-box;
+  overflow: visible;
+}

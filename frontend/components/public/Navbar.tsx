@@ -3,29 +3,33 @@
 import { useAuth } from '@/context/AuthContext';
 import { useSettings } from '@/context/SettingsContext';
 import { resolveMediaUrl } from '@/services/api';
-import { GraduationCap, Mail, Menu, Phone, X } from 'lucide-react';
+import { Mail, Menu, Phone, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+import styles from './Navbar.module.css';
 
 export function Navbar() {
   const { settings } = useSettings();
   const { user } = useAuth();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [failedLogo, setFailedLogo] = useState<string | null>(null);
+  const logoUrl = settings.logo ? resolveMediaUrl(settings.logo).replace(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?=\/)/i, 'https://konnect.teknikoai.com') : null;
+  const home = pathname === '/';
 
   const navItems = (settings.headerConfig?.navItems || [])
     .filter((i) => i.isVisible !== false)
     .sort((a, b) => (a.order || 0) - (b.order || 0));
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+    <header className={`${styles.header} sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur`}>
       {settings.headerConfig?.showTopBar !== false && (
         <div
           className="text-[12px] text-blue-100"
           style={{ backgroundColor: 'var(--color-primary, #102f68)' }}
         >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
+          <div className={`${styles.topRow} mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8`}>
             <div className="flex flex-wrap items-center gap-5">
               {settings.phone && (
                 <a href={`tel:${settings.phone}`} className="flex items-center gap-1.5 text-[12px] font-medium transition hover:text-white">
@@ -58,41 +62,32 @@ export function Navbar() {
         </div>
       )}
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5">
-          {settings.logo ? (
-            <img
-              src={resolveMediaUrl(settings.logo)}
-              alt={settings.siteName}
-              className="h-10 w-auto object-contain"
-            />
-          ) : (
-            <div
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-sm"
-              style={{
-                background: 'linear-gradient(135deg, var(--color-primary, #102f68), var(--color-accent, #155eef))',
-              }}
-            >
-              <GraduationCap className="h-5 w-5 text-white" />
-            </div>
-          )}
+      <div className={`${styles.mainRow} mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8`}>
+        <Link href="/" className={`${styles.brand} flex items-center gap-2.5`}>
+          <img
+            src={logoUrl && failedLogo !== logoUrl ? logoUrl : '/brand/teknikoai-logo.png'}
+            onError={() => { if (logoUrl && failedLogo !== logoUrl) setFailedLogo(logoUrl); }}
+            alt=""
+            className={styles.logo}
+          />
           <span className="block text-[20px] font-bold tracking-tight text-[#102f68]">
-            {settings.siteName || 'ApexTech'}
+            {settings.siteName || 'TeknikoAI'}
           </span>
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-5 lg:flex">
+        <nav aria-label="Main navigation" className={`${styles.desktopNav} hidden items-center lg:flex`}>
           {navItems.map((item) => {
-            const active = pathname === item.url;
+            const active = pathname === item.url || (item.url !== '/' && pathname.startsWith(item.url + '/'));
             return (
               <Link
                 key={item.url + item.label}
                 href={item.url}
-                className={`rounded-md px-2.5 py-1.5 text-[14px] font-medium transition-colors ${
+                aria-current={active ? 'page' : undefined}
+                className={`${styles.navLink} ${home ? '' : 'rounded-md px-2.5 py-1.5 text-[14px] font-medium transition-colors'} ${home ? '' : (
                   active
                     ? 'bg-[#eef4ff] font-semibold text-[#155eef]'
-                    : 'text-slate-700 hover:bg-[#eef4ff]/60 hover:text-[#155eef]'
+                    : 'text-slate-700 hover:bg-[#eef4ff]/60 hover:text-[#155eef]')
                 }`}
               >
                 {item.label}
@@ -101,7 +96,7 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2.5 lg:flex">
+        <div className={`${styles.desktopCta} hidden items-center gap-2.5 lg:flex`}>
           {/* {user ? (
             <Link
               href={user.role === 'Student' ? '/student/dashboard' : '/admin/dashboard'}
@@ -113,7 +108,7 @@ export function Navbar() {
           ) : (
             ""
           )} */}
-          <Link href={settings.headerConfig?.ctaUrl || '/admission'} className="btn-primary">
+          <Link href={settings.headerConfig?.ctaUrl || '/admission'} className={`${styles.cta} ${home ? "" : "btn-primary"}`}>
             {settings.headerConfig?.ctaText || 'Apply Online'}
           </Link>
         </div>
@@ -121,7 +116,9 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-lg border border-slate-200 p-2 text-[#102f68] hover:bg-[#eef4ff] lg:hidden"
+          className={`${styles.toggle} rounded-lg border border-slate-200 p-2 text-[#102f68] hover:bg-[#eef4ff] lg:hidden`}
+          aria-expanded={mobileOpen}
+          aria-controls="public-mobile-menu"
           aria-label="Toggle Menu"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -130,10 +127,10 @@ export function Navbar() {
 
       {/* Mobile Nav */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
+        <div id="public-mobile-menu" className={`${styles.mobilePanel} border-t border-slate-200 bg-white px-4 py-4 lg:hidden`}>
           <div className="flex flex-col gap-1.5">
             {navItems.map((item) => {
-              const active = pathname === item.url;
+              const active = pathname === item.url || (item.url !== '/' && pathname.startsWith(item.url + '/'));
               return (
                 <Link
                   key={item.url + item.label}

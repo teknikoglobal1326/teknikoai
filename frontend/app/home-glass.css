@@ -1,0 +1,400 @@
+/* Shared public website visual system; admin remains unchanged. */
+.glass-home { color: #edf3fa; background: radial-gradient(ellipse at 80% 0%, #102441 0%, #07101f 45%); font-family: Roboto, Arial, sans-serif; }
+.glass-home > header, .glass-home > footer { margin: 16px auto; width: min(calc(100% - 32px), 1320px); border: 1px solid #a9d5ff70; border-radius: 16px; background: #102441e8 !important; box-shadow: inset 0 1px 0 #ffffff25, 0 12px 32px #0003; overflow: hidden; }
+.glass-home > header { top: 12px; }
+.glass-home > header > div { background: transparent !important; }
+.glass-home > header > div:first-child { border-bottom: 1px solid #ffffff18; }
+.glass-home > main > section { background: transparent !important; border-color: transparent !important; }
+.glass-home .card, .glass-home .glass-feature-strip, .glass-home main [class*="rounded-xl"][class*="border"] { background: #102441ed; border: 1px solid #a9d5ff60; border-radius: 16px; box-shadow: inset 0 1px 0 #ffffff18, 0 10px 30px #0002; }
+@supports (backdrop-filter: blur(20px)) { .glass-home > header, .glass-home > footer, .glass-home .card, .glass-home .glass-feature-strip { background: #102441b8 !important; backdrop-filter: blur(22px); } }
+.glass-home h1,.glass-home h2,.glass-home h3,.glass-home [class*="text-[#102f68]"],.glass-home [class*="text-[#081b4b]"],.glass-home [class*="text-slate-900"],.glass-home [class*="text-slate-700"] { color: #f4f8ff !important; }
+.glass-home [class*="text-slate-500"],.glass-home [class*="text-slate-600"],.glass-home [class*="text-slate-400"] { color: #bdcde0 !important; }
+.glass-home [class*="text-[#155eef]"],.glass-home [class*="text-[#0057ff]"] { color: #adf2ff !important; }
+.glass-home main [class*="bg-white"],.glass-home main [class*="bg-[#eef4ff]"],.glass-home main [class*="bg-[#f5f8ff]"],.glass-home header [class*="bg-[#eef4ff]"] { background-color: #19334f !important; }
+.glass-home [class*="border-slate-"],.glass-home [class*="border-[#eef4ff]"] { border-color: #a9d5ff40 !important; }
+.glass-home .btn-primary,.glass-home .btn-navy { background: #edf3fa !important; color: #07101f !important; border: 1px solid #edf3fa; border-radius: 10px; box-shadow: none; }
+.glass-home .btn-outline { background: #10244199 !important; color: #edf3fa !important; border: 1px solid #a9d5ff99; border-radius: 10px; }
+.glass-home .btn-primary:hover,.glass-home .btn-navy:hover { background: #adf2ff !important; }
+.glass-home .btn-outline:hover,.glass-home .card:hover { border-color: #adf2ff; }
+.glass-home input:not([type=checkbox]),.glass-home textarea,.glass-home select { background: #102441 !important; color: #edf3fa !important; border: 1px solid #a9d5ff70 !important; border-radius: 8px; }
+.glass-home input::placeholder,.glass-home textarea::placeholder { color: #a7b9ce; }
+.glass-home label { color: #edf3fa !important; }
+.glass-home :focus-visible { outline: 2px solid #adf2ff; outline-offset: 4px; }
+.glass-hero { max-width: 1320px; margin: auto; padding: 32px 28px 12px; }
+.glass-hero-inner { min-height: 390px; display: flex; align-items: center; position: relative; gap: 32px; }
+.glass-hero-copy { position: relative; z-index: 1; max-width: 560px; flex: 1; }
+.glass-eyebrow { color: #adf2ff; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.glass-hero h1 { font-size: clamp(32px, 4.5vw, 64px); line-height: 1.08; letter-spacing: -.035em; font-weight: 700; margin: 20px 0; text-wrap: balance; }
+.glass-hero p { color: #d2deed; font-size: 16px; line-height: 1.7; max-width: 480px; }
+.glass-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.glass-actions a { display: inline-flex; align-items: center; gap: 20px; padding: 12px 18px; font-size: 14px; }
+.glass-hero-media { width: 43%; max-height: 350px; object-fit: contain; border-radius: 16px; }
+.glass-dots { display: flex; gap: 10px; margin-top: 22px; }
+.glass-dots button { width: 12px; height: 12px; border-radius: 50%; background: #9cb8d3; }
+.glass-dots button[aria-pressed=true] { background: #adf2ff; }
+.glass-feature-strip { display: grid; grid-template-columns: repeat(4,1fr); padding: 20px 0; }
+.glass-feature-strip > div { display: flex; align-items: center; gap: 14px; padding: 10px 24px; font-weight: 500; border-right: 1px solid #a9d5ff40; }
+.glass-feature-strip > div:last-child { border: 0; }
+.glass-feature-strip svg { color: #adf2ff; flex-shrink: 0; }
+.glass-domain-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-top: 24px; }
+.glass-domain { display: flex; gap: 16px; padding: 12px; min-height: 144px; align-items: stretch; }
+.glass-domain-image { width: 34%; flex-shrink: 0; border-radius: 10px; overflow: hidden; display: grid; place-items: center; color: #adf2ff; background: linear-gradient(145deg,#12365e,#07101f); }
+.glass-domain-image img { width: 100%; height: 100%; object-fit: cover; }
+.glass-domain-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.glass-domain-arrow { margin-top: auto; align-self: flex-end; color: #adf2ff; }
+@media(max-width: 900px) { .glass-home { background-size: auto 760px; background-position: 62% top; } .glass-hero-inner { min-height: 340px; } .glass-feature-strip { grid-template-columns: repeat(2,1fr); } .glass-domain-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width: 600px) { .glass-home { background-image: radial-gradient(ellipse at 80% 0%, #102441, #07101f 55%); } .glass-hero { padding: 24px 16px 8px; } .glass-hero-inner { display: block; min-height: 0; padding: 24px 0; } .glass-hero-media { width: 100%; margin-top: 20px; } .glass-feature-strip,.glass-domain-grid { grid-template-columns: 1fr; } .glass-feature-strip > div { border-right: 0; } .glass-actions a { width: 100%; justify-content: space-between; } }
+@media(prefers-reduced-motion: reduce) { .glass-home *, .glass-home *::before,.glass-home *::after { transition: none !important; animation: none !important; } }
+
+/* AI motion artwork, independent of CMS content. */
+.glass-hero-inner { isolation: isolate; min-height: 460px; }
+.ai-hero-visual { position: absolute; inset: -35px -28px -12px 22%; z-index: -1; pointer-events: none; overflow: hidden; background: url('/banners/ai-processor-poster.jpg') center / cover no-repeat; mask-image: linear-gradient(to right, transparent, #000 38%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 85%, transparent); mask-composite: intersect; }
+.ai-hero-visual video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.glass-hero-copy { z-index: 1; }
+@media(max-width: 600px) { .glass-hero-inner { min-height: 0; } .ai-hero-visual { position: relative; inset: auto; width: 100%; aspect-ratio: 16/9; margin: 0 0 12px; mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent); } .glass-hero-inner { display: flex; flex-direction: column-reverse; gap: 12px; align-items: stretch; } }
+@media(prefers-reduced-motion: reduce) { .ai-hero-visual video { display: none; } }
+
+/* Corporate motion: stable layout, short interaction feedback, one-time section reveal. */
+.glass-home :is(.btn-primary, .btn-outline, .btn-navy, .glass-actions a, button) {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.glass-home main :is(.card, [class*="rounded-xl"][class*="border"]) {
+  transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) and (pointer: fine) {
+    .glass-home main :is(.card, [class*="rounded-xl"][class*="border"]):hover {
+      transform: translateY(-3px);
+      border-color: #adf2ff88;
+      box-shadow: 0 8px 20px #0003;
+    }
+    .glass-home :is(.btn-primary, .btn-outline, .btn-navy, .glass-actions a):hover {
+      box-shadow: 0 4px 14px #38bdf826;
+    }
+    .glass-home .glass-actions a svg, .glass-home .glass-domain-arrow {
+      transition: transform 180ms ease;
+    }
+    .glass-home .glass-actions a:hover svg, .glass-home .glass-domain:hover .glass-domain-arrow {
+      transform: translateX(3px);
+    }
+  }
+  .glass-home :is(.btn-primary, .btn-outline, .btn-navy, .glass-actions a, button):not(:disabled):active {
+    transform: scale(.98);
+  }
+  @keyframes corporateReveal {
+    from { opacity: .65; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .glass-home .glass-hero-copy { animation: corporateReveal 420ms ease-out both; }
+  .glass-home main > section[data-motion-revealed="true"] > div { animation: corporateReveal 420ms ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-home *, .glass-home *::before, .glass-home *::after { animation: none !important; transition: none !important; }
+}
+
+/* Homepage atmosphere: a neural-network scene with fine circuit-grid textures.
+   It lives behind the CMS content and never intercepts a tap or a click. */
+.glass-home > main {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+.home-tech-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.home-tech-scene {
+  position: sticky;
+  top: 0;
+  height: min(100vh, 850px);
+  min-height: 320px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.home-tech-grid {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 12% 28%, #125ea82e, transparent 50%),
+    radial-gradient(ellipse at 83% 76%, #0c68a92b, transparent 48%),
+    repeating-linear-gradient(0deg, #4e96c814 0 1px, transparent 1px 52px),
+    repeating-linear-gradient(90deg, #4e96c814 0 1px, transparent 1px 52px);
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 84%, transparent);
+}
+.home-tech-neural {
+  position: absolute;
+  inset: 0 0 0 12%;
+  background: url('/banners/ai-neural-poster.jpg') right center / cover no-repeat;
+  opacity: .38;
+  mask-image: radial-gradient(ellipse at 68% 54%, #000 18%, #000c 39%, transparent 76%);
+}
+.home-tech-neural video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+.home-tech-traces {
+  position: absolute;
+  inset: 0;
+  opacity: .46;
+  background:
+    linear-gradient(118deg, transparent 0 13%, #66ddff36 13.05% 13.18%, transparent 13.23% 15%, #66ddff20 15.05% 15.13%, transparent 15.18%),
+    linear-gradient(118deg, transparent 0 81%, #4f8de236 81.05% 81.18%, transparent 81.23% 83%, #4f8de220 83.05% 83.13%, transparent 83.18%),
+    radial-gradient(circle at 14% 30%, #65d9ff99 0 2px, transparent 3px),
+    radial-gradient(circle at 84% 72%, #65d9ff99 0 2px, transparent 3px);
+  mask-image: linear-gradient(to bottom, transparent, #000 23%, #000 77%, transparent);
+}
+
+/* Scroll-linked slide: only the artwork moves, never the foreground text or layout. */
+.glass-home .ai-hero-interactive {
+  z-index: 0;
+  pointer-events: auto;
+  transform: translate3d(var(--hero-drift, 0px), var(--hero-slide, 0px), 0) scale(var(--hero-scale, 1));
+  opacity: var(--hero-opacity, 1);
+  transform-origin: center center;
+}
+.glass-home .glass-hero-copy {
+  position: relative;
+  z-index: 1;
+}
+.glass-home .ai-signal-target {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: default;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+  transition: none;
+}
+.glass-home .ai-signal-target:not(:disabled):active {
+  transform: none;
+}
+.glass-home .ai-signal-target:focus-visible {
+  outline: 2px solid #8eeaff;
+  outline-offset: -4px;
+}
+.ai-signal-effect {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.ai-signal-origin, .ai-signal-arrival {
+  display: block;
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border: 2px solid #a2f7ff;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 7%, #80eaffb0 13%, #27b8ec40 34%, transparent 67%);
+  box-shadow: 0 0 12px #39ddff, inset 0 0 10px #80eaff;
+  opacity: 0;
+}
+.ai-signal-origin {
+  left: var(--signal-x);
+  top: var(--signal-y);
+  animation: signalOrigin 650ms ease-out both;
+}
+.ai-signal-arrival {
+  left: var(--chip-x);
+  top: var(--chip-y);
+  animation: signalArrival 360ms 385ms ease-out both;
+}
+.ai-signal-beam {
+  position: absolute;
+  left: var(--signal-x);
+  top: var(--signal-y);
+  display: block;
+  width: var(--signal-length);
+  height: 2px;
+  transform: translateY(-50%) rotate(var(--signal-angle));
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, transparent, #79eaff7a, #d3fbff);
+  box-shadow: 0 0 8px #27cbff;
+  animation: signalBeam 570ms ease-out both;
+}
+.ai-signal-beam > span {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 7px 3px #54e5ff, 0 0 18px 6px #1c8fff;
+  animation: signalTravel 420ms ease-in both;
+}
+@keyframes signalOrigin {
+  0% { transform: translate(-50%, -50%) scale(.35); opacity: 1; }
+  35% { opacity: .95; }
+  100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+}
+@keyframes signalBeam {
+  0% { clip-path: inset(-16px 100% -16px -16px); opacity: .9; }
+  72% { clip-path: inset(-16px -16px); opacity: .9; }
+  100% { clip-path: inset(-16px -16px); opacity: 0; }
+}
+@keyframes signalTravel {
+  from { transform: translate(-50%, -50%); opacity: 1; }
+  to { transform: translate(calc(var(--signal-length) - 50%), -50%); opacity: 1; }
+}
+@keyframes signalArrival {
+  0% { transform: translate(-50%, -50%) scale(.4); opacity: .95; }
+  100% { transform: translate(-50%, -50%) scale(2.7); opacity: 0; }
+}
+@media (max-width: 600px) {
+  .home-tech-neural { inset: 0 -20% 0 -20%; opacity: .25; }
+  .home-tech-traces { opacity: .25; }
+  .glass-home .ai-hero-interactive {
+    transform: translateY(var(--hero-slide, 0px)) scale(var(--hero-scale, 1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-home .ai-hero-interactive { transform: none; opacity: 1; }
+  .home-tech-neural video { display: none; }
+  .ai-signal-origin { transform: translate(-50%, -50%); opacity: .9; }
+  .ai-signal-arrival, .ai-signal-beam { display: none; }
+}
+
+/* Neon hover: stationary surfaces, no infinite animation. */
+.glass-home main :is(.card, .glass-feature-strip, .glass-feature-strip > div,
+  [class*="rounded-xl"][class*="border"], [class*="rounded-2xl"][class*="shadow"],
+  button:not(.ai-signal-target), [role="button"], .btn-primary, .btn-navy, .btn-outline,
+  a[class*="rounded-lg"]),
+.glass-home header :is(button, a[class*="cta"], a.btn-primary) {
+  transition: box-shadow 200ms ease, border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .glass-home main :is(.card, .glass-feature-strip, .glass-feature-strip > div,
+    [class*="rounded-xl"][class*="border"], [class*="rounded-2xl"][class*="shadow"]):hover {
+    transform: none;
+    border-color: #67e8f9 !important;
+    box-shadow: 0 0 0 1px #67e8f955, 0 0 16px #22d3ee55, 0 0 36px #2563eb66, 0 8px 32px #2563eb33 !important;
+  }
+  .glass-home main :is(button:not(.ai-signal-target):not(:disabled), [role="button"], .btn-primary, .btn-navy, .btn-outline, a[class*="rounded-lg"]):hover,
+  .glass-home header :is(button:not(:disabled), a[class*="cta"], a.btn-primary):hover {
+    box-shadow: 0 0 0 1px #67e8f999, 0 0 14px #22d3ee88, 0 0 30px #2563eb99 !important;
+    border-color: #67e8f9 !important;
+    cursor: pointer;
+  }
+  .glass-home header a[class*="navLink"]:hover {
+    text-shadow: 0 0 12px #67e8f9;
+  }
+}
+.glass-home :is(button:not(.ai-signal-target), a, [role="button"]):focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 3px;
+  box-shadow: 0 0 16px #22d3ee66;
+}
+
+/* Distinct technology bands: preserve CMS order and existing hero interaction. */
+.glass-home > main > section:not(.glass-hero) {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(30px, 3.5vw, 54px);
+  background: linear-gradient(110deg, #091728, #102940) !important;
+  border-top: 1px solid #72c8ff26 !important;
+}
+.glass-home > main > section:not(.glass-hero):nth-of-type(even) {
+  background: linear-gradient(110deg, #0d233a, #081525) !important;
+}
+.glass-home > main > section:not(.glass-hero)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #081525c9, #08152530 55%, #08152555), url('/banners/section-circuit.webp') center / cover no-repeat;
+  opacity: .78;
+}
+.glass-home > main > section:not(.glass-hero):nth-of-type(even)::before {
+  background: linear-gradient(90deg, #08152580, #08152540, #081525b0), url('/banners/section-network.webp') center / cover no-repeat;
+}
+.glass-home > main > section:not(.glass-hero)::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 5%; right: 5%; height: 1px;
+  background: linear-gradient(90deg, transparent, #56bde970, transparent);
+  pointer-events: none;
+}
+.glass-home > main > section:not(.glass-hero) > div { position: relative; z-index: 0; }
+.glass-home > main > section:not(.glass-hero) :is(.card, [class*="rounded-xl"][class*="border"]) {
+  background: linear-gradient(145deg, #183952c9, #0b1b30e8) !important;
+  backdrop-filter: none;
+}
+/* Two categories fill the row instead of leaving a third empty column. */
+.glass-home .glass-domain-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+.glass-home .glass-domain-image { background: radial-gradient(ellipse at 25% 20%, #1c5275, #09172a 80%); }
+@media (max-width: 600px) {
+  .glass-home > main > section:not(.glass-hero) { padding-block: 30px; }
+  .glass-home > main > section:not(.glass-hero)::before { opacity: .48; }
+}
+@media (prefers-reduced-motion: reduce), (max-width: 600px) {
+  .glass-home > main > section:not(.glass-hero)::before { background-image: linear-gradient(90deg, #081525b0, #08152555), url('/banners/section-circuit.jpg'); }
+  .glass-home > main > section:not(.glass-hero):nth-of-type(even)::before { background-image: linear-gradient(90deg, #08152580, #081525b0), url('/banners/section-network.jpg'); }
+}
+
+/* Nine alternating technology backgrounds. */
+.glass-home > main > section:not(.glass-hero):nth-of-type(9n+1)::before { background: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-binary.webp') center / cover no-repeat; }
+@media (prefers-reduced-motion: reduce), (max-width: 600px) { .glass-home > main > section:not(.glass-hero):nth-of-type(9n+1)::before { background-image: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-binary.jpg'); } }
+.glass-home > main > section:not(.glass-hero):nth-of-type(9n+2)::before { background: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-terminal.webp') center / cover no-repeat; }
+@media (prefers-reduced-motion: reduce), (max-width: 600px) { .glass-home > main > section:not(.glass-hero):nth-of-type(9n+2)::before { background-image: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-terminal.jpg'); } }
+.glass-home > main > section:not(.glass-hero):nth-of-type(9n+3)::before { background: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-network.webp') center / cover no-repeat; }
+@media (prefers-reduced-motion: reduce), (max-width: 600px) { .glass-home > main > section:not(.glass-hero):nth-of-type(9n+3)::before { background-image: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-network.jpg'); } }
+.glass-home > main > section:not(.glass-hero):nth-of-type(9n+4)::before { background: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-matrix.webp') center / cover no-repeat; }
+@media (prefers-reduced-motion: reduce), (max-width: 600px) { .glass-home > main > section:not(.glass-hero):nth-of-type(9n+4)::before { background-image: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-matrix.jpg'); } }
+.glass-home > main > section:not(.glass-hero):nth-of-type(9n+5)::before { background: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-code.webp') center / cover no-repeat; }
+@media (prefers-reduced-motion: reduce), (max-width: 600px) { .glass-home > main > section:not(.glass-hero):nth-of-type(9n+5)::before { background-image: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-code.jpg'); } }
+.glass-home > main > section:not(.glass-hero):nth-of-type(9n+6)::before { background: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-training.webp') center / cover no-repeat; }
+@media (prefers-reduced-motion: reduce), (max-width: 600px) { .glass-home > main > section:not(.glass-hero):nth-of-type(9n+6)::before { background-image: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-training.jpg'); } }
+.glass-home > main > section:not(.glass-hero):nth-of-type(9n+7)::before { background: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-circuit.webp') center / cover no-repeat; }
+@media (prefers-reduced-motion: reduce), (max-width: 600px) { .glass-home > main > section:not(.glass-hero):nth-of-type(9n+7)::before { background-image: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-circuit.jpg'); } }
+.glass-home > main > section:not(.glass-hero):nth-of-type(9n+8)::before { background: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-pipeline.webp') center / cover no-repeat; }
+@media (prefers-reduced-motion: reduce), (max-width: 600px) { .glass-home > main > section:not(.glass-hero):nth-of-type(9n+8)::before { background-image: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-pipeline.jpg'); } }
+.glass-home > main > section:not(.glass-hero):nth-of-type(9n+9)::before { background: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-telemetry.webp') center / cover no-repeat; }
+@media (prefers-reduced-motion: reduce), (max-width: 600px) { .glass-home > main > section:not(.glass-hero):nth-of-type(9n+9)::before { background-image: linear-gradient(90deg, #08152590, #08152530 55%, #08152565), url('/banners/section-telemetry.jpg'); } }
+
+/* Calm corporate background: content first. */
+.glass-home > main > section:not(.glass-hero)::before {
+  opacity: .18 !important;
+  filter: saturate(.65) brightness(.85);
+}
+.glass-home > main > section:not(.glass-hero) :is(.card, [class*="rounded-xl"][class*="border"]) {
+  background: linear-gradient(145deg, rgba(20,42,65,.96), rgba(11,27,48,.98)) !important;
+}
+.glass-home > main > section:not(.glass-hero)::after { opacity: .5; }
+@media (max-width: 600px), (prefers-reduced-motion: reduce) {
+  .glass-home > main > section:not(.glass-hero)::before { opacity: .08 !important; }
+}
+
+/* Shared public routes: a quiet backdrop even on pages without section elements. */
+.glass-public > main::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url('/banners/section-network.webp') center top / min(100%, 1200px) auto repeat-y;
+  opacity: .12; filter: saturate(.65) brightness(.85);
+}
+.glass-public > main :is(.card, [class*="rounded-xl"][class*="border"], [class*="rounded-2xl"][class*="shadow"]) {
+  background: linear-gradient(145deg,#142a41,#0b1b30) !important;
+  border-color: #a9d5ff40;
+}
+.glass-public main :is(.text-slate-800,.text-slate-700,.text-gray-900,.text-gray-800,.text-gray-700,.text-black) { color: #edf3fa !important; }
+.glass-public main :is(.text-gray-600,.text-gray-500,.text-slate-600,.text-slate-500) { color: #bdcde0 !important; }
+.glass-public main :is(.bg-slate-50,.bg-slate-100,.bg-gray-50,.bg-gray-100) { background-color: #142a41 !important; }
+.glass-public main .prose { --tw-prose-body: #d2deed; --tw-prose-headings: #f4f8ff; --tw-prose-links: #adf2ff; --tw-prose-bold: #f4f8ff; --tw-prose-quotes: #d2deed; color: #d2deed; }
+.glass-public main .prose a { color: #adf2ff; }
+.glass-public main select option { background: #102441; color: #edf3fa; }
+@media (max-width: 600px), (prefers-reduced-motion: reduce) {
+  .glass-public > main::before { background-image: url('/banners/section-network.jpg'); opacity: .08; }
+}
