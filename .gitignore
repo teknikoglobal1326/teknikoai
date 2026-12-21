@@ -29,3 +29,6 @@ Thumbs.db
 # Frontend / backend dependencies
 frontend/node_modules/
 backend/node_modules/
+
+frontend/*.zip
+backend/src_21_12.zip
