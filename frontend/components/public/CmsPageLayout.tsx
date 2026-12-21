@@ -83,14 +83,15 @@ export function moveCmsBlock(page: CmsPageDraft, from: number, to: number): CmsP
   const sections: Section[] = [];
   const sectionMap = new Map<number,number>();
   let mainIndex:number|null = null;
+  let heroIndex:number|null = null;
   for (const block of ordered) {
     if (block.kind === 'hero' && !sections.length && !content) heroImage = block.image;
     else if (block.kind === 'content' && !sections.length) content = block.body;
     else if (block.kind === 'section') {sectionMap.set(block.index,sections.length);sections.push(block.section);}
-    else if (block.kind === 'hero') sections.push({ heading: '', body: '', image: block.image, items: [] });
+    else if (block.kind === 'hero') {heroIndex=sections.length;sections.push({ heading: '', body: '', image: block.image, items: [] });}
     else {mainIndex=sections.length;sections.push({ heading: '', body: block.body, image: '', items: [] });}
   }
-  return remapTypography({...page,heroImage,content,sections},key=>key==='main'&&mainIndex!==null?`section.${mainIndex}.body`:moveSectionKey(key,(index,rest)=>sectionMap.has(index)?`section.${sectionMap.get(index)}.${rest}`:null));
+  return remapTypography({...page,heroImage,content,sections},key=>key==='hero'&&heroIndex!==null?`section.${heroIndex}.image`:key==='main'&&mainIndex!==null?`section.${mainIndex}.body`:moveSectionKey(key,(index,rest)=>sectionMap.has(index)?`section.${sectionMap.get(index)}.${rest}`:null));
 }
 
 export function splitCmsSection(page: CmsPageDraft, index: number): CmsPageDraft {
@@ -107,7 +108,7 @@ export function splitCmsSection(page: CmsPageDraft, index: number): CmsPageDraft
   parts[0] = { ...section, ...parts[0] };
   return remapTypography({ ...page, sections: [...page.sections.slice(0, index), ...parts, ...page.sections.slice(index + 1)] },key=>moveSectionKey(key,(i,rest)=>{
     if(i!==index)return `section.${i>index?i+parts.length-1:i}.${rest}`;
-    const offset=parts.findIndex(part=>rest==='heading'?!!part.heading:rest==='body'?!!part.body:!!part.items?.length);
+    const offset=parts.findIndex(part=>rest==='heading'?!!part.heading:rest==='body'?!!part.body:rest==='image'?!!part.image:!!part.items?.length);
     return offset<0?null:`section.${index+offset}.${rest}`;
   }));
 }
@@ -126,7 +127,7 @@ export function CmsPageHeading({ title, subtitle, appearance, design }: { title:
 function CmsCard({ item, appearance, design, field }: { item: Card; appearance?:LegacyAppearance; design?:VisualDesign|null; field:string }) {
   return (
     <div data-cms-field={`${field}.title`} className="card flex flex-1 min-w-0 flex-col overflow-hidden hover:border-[#155eef]/40" style={cmsStyle({backgroundColor:appearance?.cardBackground,borderColor:appearance?.cardBorder})}>
-      {item.image && <div data-cms-field={`${field}.image`}><CmsImage url={item.image} alt={item.title || 'Card image'} kind="card" /></div>}
+      {item.image && <div data-cms-field={`${field}.image`}><CmsImage url={item.image} alt={item.title || 'Card image'} kind="card" layout={design?.legacyImages?.[`${field}.image`]} /></div>}
       <div className="flex flex-1 flex-col p-5">
         {item.tag && <span data-cms-field={`${field}.tag`} className="inline-block self-start break-words rounded bg-[#eef4ff] px-2.5 py-0.5 text-[12px] font-semibold text-[#155eef]" style={cmsStyle({backgroundColor:appearance?.tagBackground,...legacyText(design,`${field}.tag`,appearance?.accent)})}>{item.tag}</span>}
         <h3 data-cms-field={`${field}.title`} className="card-heading mt-2 flex items-start gap-2 break-words font-bold text-[#102f68]" style={cmsStyle(legacyText(design,`${field}.title`,appearance?.cardTitle))}>
@@ -220,7 +221,7 @@ export function CmsPageBody({ page, editor, gridColumns = 1, ctaHref = '/admissi
           if (block.kind !== 'section') return <div key={block.kind} className={border(source)} {...dropProps(source)}>
             {controls(source, all.length, block.kind === 'hero' ? 'Banner image' : 'Main text')}
             <div className={editor ? 'p-3' : ''}>
-              {block.kind === 'hero' ? <div data-cms-field="hero"><CmsImage url={block.image} alt={page.title || 'Hero image'} kind="hero" /></div> : <div className="card p-6 sm:p-8" style={cmsStyle({backgroundColor:appearance?.mainBackground})}><div data-cms-field="main" className="whitespace-pre-line break-words text-[14px] leading-relaxed text-slate-700" style={cmsStyle(legacyText(design,'main',appearance?.body))}>{block.body}</div></div>}
+              {block.kind === 'hero' ? <div data-cms-field="hero"><CmsImage url={block.image} alt={page.title || 'Hero image'} kind="hero" layout={design?.legacyImages?.hero} /></div> : <div className="card p-6 sm:p-8" style={cmsStyle({backgroundColor:appearance?.mainBackground})}><div data-cms-field="main" className="whitespace-pre-line break-words text-[14px] leading-relaxed text-slate-700" style={cmsStyle(legacyText(design,'main',appearance?.body))}>{block.body}</div></div>}
             </div>
           </div>;
           const { section: sec, index: idx } = block;
@@ -231,7 +232,7 @@ export function CmsPageBody({ page, editor, gridColumns = 1, ctaHref = '/admissi
             <div className={`space-y-4 ${editor ? 'p-3' : ''}`} style={cmsStyle({backgroundColor:appearance?.sectionBackground})}>
               {sec.heading && <h2 data-cms-field={`section.${idx}.heading`} className="break-words font-bold text-[#102f68]" style={cmsStyle(legacyText(design,`section.${idx}.heading`,appearance?.heading))}>{sec.heading}</h2>}
               {sec.body && <p data-cms-field={`section.${idx}.body`} className="whitespace-pre-line break-words text-[14px] text-slate-600" style={cmsStyle(legacyText(design,`section.${idx}.body`,appearance?.body))}>{sec.body}</p>}
-              {sec.image && <div data-cms-field={`section.${idx}.image`}><CmsImage url={sec.image} alt={sec.heading || page.title || 'Section image'} kind="section" /></div>}
+              {sec.image && <div data-cms-field={`section.${idx}.image`}><CmsImage url={sec.image} alt={sec.heading || page.title || 'Section image'} kind="section" layout={design?.legacyImages?.[`section.${idx}.image`]} /></div>}
               {!!sec.items?.length && <>
                 {editor && <div className={styles.gridInfo}>
                   <span>{gridColumns} {gridColumns === 1 ? 'column' : 'columns'} · {Math.ceil(sec.items.length / gridColumns)} {sec.items.length <= gridColumns ? 'row' : 'rows'} · Drag cards to swap cells</span>

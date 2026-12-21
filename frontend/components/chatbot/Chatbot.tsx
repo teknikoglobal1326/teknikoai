@@ -1,7 +1,8 @@
 'use client';
-import { useEffect,useRef,useState,type FormEvent } from 'react';
+import { useEffect,useLayoutEffect,useRef,useState,type FormEvent } from 'react';
 import { usePathname } from 'next/navigation';
-import { ArrowDownRight,ArrowRight,BookOpen,ChevronDown,Clock3,RotateCcw,SendHorizonal,X } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ArrowDownRight,ArrowRight,BookOpen,Bot,ChevronDown,Clock3,RotateCcw,SendHorizonal,X } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { apiRequest } from '@/services/api';
@@ -20,15 +21,86 @@ const validHref=(url:string)=>/^\/(?!\/)[a-zA-Z0-9/%_-]+$/.test(url)||/^https:\/
 
 // One branded mascot asset is reused in the launcher, header and conversation.
 function Mascot({priority=false}:{priority?:boolean}){
- return <Image className={styles.mascot} src="/brand/teknikoai-assistant.webp" alt="" aria-hidden="true" width={256} height={256} priority={priority} unoptimized draggable={false}/>;
+ const [failed,setFailed]=useState(false);
+ if(failed)return <Bot className={styles.mascotFallback} aria-hidden="true" strokeWidth={1.7}/>;
+ return <Image onError={()=>setFailed(true)} className={styles.mascot} src="/brand/teknikoai-assistant.webp" alt="" aria-hidden="true" width={256} height={256} priority={priority} unoptimized draggable={false}/>;
 }
 
 function Widget(){
  const [config,setConfig]=useState<Config|null>(null);
  const [nearMascot,setNearMascot]=useState(false);
  const [open,setOpen]=useState(false),[messages,setMessages]=useState<ChatMessage[]>([greeting]),[context,setContext]=useState<ChatContext>({}),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[ready,setReady]=useState(false),[share,setShare]=useState(false),[error,setError]=useState('');
+ const viewportLayer=useRef<HTMLDivElement>(null);
  const log=useRef<HTMLDivElement>(null),latestMessage=useRef<HTMLDivElement>(null),input=useRef<HTMLTextAreaElement>(null),launcher=useRef<HTMLButtonElement>(null),lock=useRef(false),request=useRef<AbortController|null>(null);
- useEffect(()=>{let active=true;apiRequest<Config>('/chatbot/status',{skipAuth:true}).then(r=>{if(active)setConfig(r.data);}).catch(()=>{});return()=>{active=false;request.current?.abort();};},[]);
+ // Anchor to the visible viewport, not the layout viewport or document height.
+ // Mobile browser chrome, pinch zoom and keyboards change visualViewport independently.
+ // Write only CSS variables (no React render on scroll); update before the first paint.
+ useLayoutEffect(()=>{
+  const layer=viewportLayer.current;
+  if(!config?.enabled||!layer)return;
+  const vv=window.visualViewport;
+  let frame=0;
+  const sync=()=>{
+   frame=0;
+   const width=vv&&vv.width>0?vv.width:window.innerWidth;
+   const height=vv&&vv.height>0?vv.height:window.innerHeight;
+   layer.style.setProperty('--chat-vv-left',`${vv?.offsetLeft||0}px`);
+   layer.style.setProperty('--chat-vv-top',`${vv?.offsetTop||0}px`);
+   layer.style.setProperty('--chat-vv-width',`${width}px`);
+   layer.style.setProperty('--chat-vv-height',`${height}px`);
+   layer.dataset.compactViewport=String(height<480);
+   layer.dataset.shortViewport=String(height<350);
+  };
+  const schedule=()=>{if(!frame)frame=window.requestAnimationFrame(sync);};
+  sync();
+  vv?.addEventListener('resize',schedule,{passive:true});
+  vv?.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('orientationchange',schedule);
+  window.addEventListener('pageshow',schedule);
+  return ()=>{
+   if(frame)window.cancelAnimationFrame(frame);
+   vv?.removeEventListener('resize',schedule);
+   vv?.removeEventListener('scroll',schedule);
+   window.removeEventListener('resize',schedule);
+   window.removeEventListener('scroll',schedule);
+   window.removeEventListener('orientationchange',schedule);
+   window.removeEventListener('pageshow',schedule);
+  };
+ },[config?.enabled]);
+ // Retry transient mobile connection failures, without overriding admin-disabled status.
+ useEffect(()=>{
+  let active=true,pending=false,confirmed=false,attempts=0,retryTimer:number|undefined;
+  let statusRequest:AbortController|null=null,statusTimeout:number|undefined;
+  const check=async()=>{
+   if(!active||pending||confirmed)return;
+   pending=true;
+   const controller=new AbortController();statusRequest=controller;
+   statusTimeout=window.setTimeout(()=>controller.abort(),7000);
+   try{
+    const r=await apiRequest<Config>('/chatbot/status',{skipAuth:true,signal:controller.signal});
+    if(typeof r.data?.enabled!=='boolean')throw new Error('Invalid chatbot status');
+    if(active){confirmed=true;setConfig(r.data);}
+   }catch{
+    if(active&&attempts<2){attempts++;retryTimer=window.setTimeout(()=>void check(),attempts*1500);}
+   }finally{
+    if(statusTimeout!==undefined)window.clearTimeout(statusTimeout);
+    pending=false;
+   }
+  };
+  const reconnect=()=>{if(!confirmed){attempts=0;if(retryTimer!==undefined)window.clearTimeout(retryTimer);void check();}};
+  void check();
+  window.addEventListener('online',reconnect);
+  window.addEventListener('focus',reconnect);
+  return ()=>{
+   active=false;statusRequest?.abort();request.current?.abort();
+   if(retryTimer!==undefined)window.clearTimeout(retryTimer);
+   if(statusTimeout!==undefined)window.clearTimeout(statusTimeout);
+   window.removeEventListener('online',reconnect);
+   window.removeEventListener('focus',reconnect);
+  };
+ },[]);
  useEffect(()=>{try{const raw=sessionStorage.getItem(KEY);if(raw){const saved=JSON.parse(raw);if(Array.isArray(saved.messages)&&saved.messages.length&&saved.messages.every((m:ChatMessage)=>typeof m.text==='string'&&['assistant','user'].includes(m.role)))setMessages(saved.messages.slice(-40));if(saved.context&&typeof saved.context==='object')setContext(saved.context);}}catch{}finally{setReady(true);}},[]);
  useEffect(()=>{if(ready)try{sessionStorage.setItem(KEY,JSON.stringify({messages:messages.slice(-40),context}));}catch{}},[messages,context,ready]);
  useEffect(()=>{
@@ -71,7 +143,7 @@ function Widget(){
   };
  },[config?.enabled,open]);
 
- const close=()=>{setOpen(false);requestAnimationFrame(()=>launcher.current?.focus());};
+ const close=()=>{setOpen(false);requestAnimationFrame(()=>launcher.current?.focus({preventScroll:true}));};
  const clear=()=>{request.current?.abort();request.current=null;lock.current=false;setBusy(false);setMessages([greeting]);setContext({});setError('');setMessage('');setShare(false);try{sessionStorage.removeItem(KEY);}catch{}input.current?.focus();};
  async function send(value:string){
   const text=value.trim();if(!text||lock.current||text.length>500)return;
@@ -91,8 +163,8 @@ function Widget(){
  if(!config?.enabled)return null;
  const language:Language=context.language==='hi'||context.language==='hinglish'?context.language:'en';
  const ui=words[language];
- // This widget is placed outside the public glass shell, so website-specific CSS cannot override its controls.
- return <div className={styles.root} onKeyDown={e=>{if(e.key==='Escape'&&open){e.stopPropagation();close();}}}>
+ // Mount directly under the body so page stacking/overflow cannot clip the launcher.
+ return createPortal(<div ref={viewportLayer} data-chat-viewport="" data-chatbot-version="mobile-anchor-v4" data-open={open} className={styles.root} onKeyDown={e=>{if(e.key==='Escape'&&open){e.stopPropagation();close();}}}>
   {open&&<section id="teknikoai-chat-panel" className={styles.panel} aria-label="TeknikoAI Assistant" role="region">
     <div className={styles.header}>
       <div className={styles.mark}><Mascot/><i aria-hidden="true"/></div>
@@ -132,7 +204,7 @@ function Widget(){
       <Mascot priority/><span className={styles.launcherDot} aria-hidden="true"/>
     </>}
   </button>
- </div>;
+ </div>,document.body);
 }
 export default function Chatbot(){
  const pathname=usePathname()||'';

@@ -1,8 +1,8 @@
 'use client';
 
 import { useSettings } from '@/context/SettingsContext';
-import { resolveMediaUrl } from '@/services/api';
-import { Clock, Facebook, GraduationCap, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
+import { Clock, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
 import Link from 'next/link';
 
 export function Footer() {
@@ -18,16 +18,10 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2.5">
-              {settings.logo ? (
-                <img src={resolveMediaUrl(settings.logo)} alt={settings.siteName} className="h-9 w-auto rounded bg-white p-1" />
-              ) : (
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#155eef]">
-                  <GraduationCap className="h-5 w-5 text-white" />
-                </div>
-              )}
-              <span className="text-[18px] font-bold text-white">{settings.siteName}</span>
-            </div>
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <BrandLogo logo={settings.logo} className="h-10 w-10 shrink-0 rounded-[9px] object-contain" />
+              <span className="text-[18px] font-bold text-white">{settings.siteName || 'TeknikoAI'}</span>
+            </Link>
             <p className="mt-4 text-[14px] leading-relaxed text-blue-100/85">
               {settings.footerConfig?.description}
             </p>

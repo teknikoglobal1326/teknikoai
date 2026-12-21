@@ -2,7 +2,7 @@
 
 import { useAuth } from '@/context/AuthContext';
 import { useSettings } from '@/context/SettingsContext';
-import { resolveMediaUrl } from '@/services/api';
+import { BrandLogo } from './BrandLogo';
 import { Mail, Menu, Phone, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -14,8 +14,6 @@ export function Navbar() {
   const { user } = useAuth();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [failedLogo, setFailedLogo] = useState<string | null>(null);
-  const logoUrl = settings.logo ? resolveMediaUrl(settings.logo).replace(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?=\/)/i, 'https://konnect.teknikoai.com') : null;
   const home = pathname === '/';
 
   const navItems = (settings.headerConfig?.navItems || [])
@@ -64,12 +62,7 @@ export function Navbar() {
 
       <div className={`${styles.mainRow} mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8`}>
         <Link href="/" className={`${styles.brand} flex items-center gap-2.5`}>
-          <img
-            src={logoUrl && failedLogo !== logoUrl ? logoUrl : '/brand/teknikoai-logo.png'}
-            onError={() => { if (logoUrl && failedLogo !== logoUrl) setFailedLogo(logoUrl); }}
-            alt=""
-            className={styles.logo}
-          />
+          <BrandLogo logo={settings.logo} className={styles.logo} />
           <span className="block text-[20px] font-bold tracking-tight text-[#102f68]">
             {settings.siteName || 'TeknikoAI'}
           </span>

@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import { Quote, Star } from 'lucide-react';
+import { StudentAvatar } from '@/components/public/StudentAvatar';
 import { PublicShell } from '@/components/public/PublicShell';
-import { apiRequest, resolveMediaUrl } from '@/services/api';
+import { apiRequest } from '@/services/api';
 
 export default function TestimonialsPage() {
   const [items, setItems] = useState<any[]>([]);
@@ -51,11 +52,7 @@ export default function TestimonialsPage() {
                   <p className="mt-4 text-[14px] leading-relaxed text-slate-700">&ldquo;{t.quote}&rdquo;</p>
                 </div>
                 <div className="mt-5 flex items-center gap-3 border-t border-slate-100 pt-4">
-                  <img
-                    src={resolveMediaUrl(t.studentPhoto) || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80'}
-                    alt={t.studentName}
-                    className="h-11 w-11 rounded-full object-cover ring-2 ring-[#eef4ff]"
-                  />
+                  <StudentAvatar name={t.studentName} photo={t.studentPhoto} className="h-11 w-11" />
                   <div>
                     <div className="text-[16px] font-bold text-[#102f68]">{t.studentName}</div>
                     <div className="text-[12px] font-semibold text-[#155eef]">{t.courseName}</div>

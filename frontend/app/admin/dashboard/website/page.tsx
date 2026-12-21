@@ -17,7 +17,8 @@ import LegacyColorEditor from '@/components/page-builder/LegacyColorEditor';
 import TextTypographyEditor from '@/components/page-builder/TextTypographyEditor';
 import {ColorPaletteProvider} from '@/components/page-builder/ColorPalette';
 import {remapTypography,moveSectionKey,moveCardKey} from '@/components/page-builder/textTypography';
-import {LEGACY_COLORS,type TextStyle} from '@/types/visualDesign';
+import ImageLayoutEditor from '@/components/page-builder/ImageLayoutEditor';
+import {LEGACY_COLORS,type TextStyle,type LegacyImageStyle} from '@/types/visualDesign';
 
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
@@ -28,9 +29,11 @@ const IMAGE_GUIDANCE: Record<CmsImageKind, string> = {
   card: 'Recommended 800 × 450 px. Cards use a consistent 16:9 image area.',
 };
 
-function ImageEditor({ label, value, alt, kind, busy, disabled, error, onChange, onUpload, previewField }: {
+function ImageEditor({ label, value, alt, kind, busy, disabled, error, onChange, onUpload, previewField, layout, onLayout }: {
   label: string;
   previewField?: string;
+  layout?: LegacyImageStyle;
+  onLayout?: (next: LegacyImageStyle | null) => void;
   value?: string;
   alt: string;
   kind: CmsImageKind;
@@ -50,7 +53,7 @@ function ImageEditor({ label, value, alt, kind, busy, disabled, error, onChange,
       </div>
       {value?.trim() ? (
         <div className={kind === 'card' ? 'max-w-sm overflow-hidden rounded-lg border' : 'overflow-hidden rounded-lg border'}>
-          <CmsImage url={value} alt={alt} kind={kind} />
+          <CmsImage url={value} alt={alt} kind={kind} layout={layout} />
         </div>
       ) : (
         <div className="flex min-h-[100px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#cbd5e1] bg-slate-50 p-4 text-[12px] text-slate-500">
@@ -70,6 +73,7 @@ function ImageEditor({ label, value, alt, kind, busy, disabled, error, onChange,
         </button>
         {value && <button type="button" className="btn-outline text-red-600 disabled:opacity-50" disabled={disabled} onClick={() => onChange('')}><Trash2 className="h-4 w-4" /> Remove image</button>}
       </div>
+      {value?.trim() && onLayout && <ImageLayoutEditor value={layout} onChange={onLayout} disabled={disabled}/>}
       <p className="text-[12px] text-slate-500">JPG, PNG, WebP, GIF or SVG · maximum 15 MB. Changes to the page are applied when saved.</p>
       {error && <p role="alert" className="text-[12px] text-red-700">{error}</p>}
       {busy && <p role="status" className="text-[12px] font-medium text-[#155eef]">Uploading image to the server…</p>}
@@ -230,6 +234,14 @@ export default function AdminWebsiteManagementPage() {
     if(patch===null)delete styles[key];else styles[key]={...styles[key],...patch};
     return {...old,visualDesign:{...design,legacyTypography:styles}};
   });
+  const editImageLayout = (key:string, next:LegacyImageStyle|null) => setPageForm(old=>{
+    if(old.visualDesign && !old.visualDesign.legacyAppearance)return old;
+    const design=old.visualDesign||{...emptyDesign(),legacyAppearance:{}};
+    const legacyImages={...design.legacyImages};
+    if(next===null)delete legacyImages[key];else legacyImages[key]=next;
+    return {...old,visualDesign:{...design,legacyImages}};
+  });
+  const imageLayoutProps = (key:string) => (!pageForm.visualDesign||pageForm.visualDesign.legacyAppearance) ? {layout:pageForm.visualDesign?.legacyImages?.[key],onLayout:(next:LegacyImageStyle|null)=>editImageLayout(key,next)} : {};
   const textEditor = (key:string,label:string,size:number,weight:number,colorKey:keyof typeof LEGACY_COLORS,defaultColor?:string) => (!pageForm.visualDesign||pageForm.visualDesign.legacyAppearance) ? <TextTypographyEditor label={label} value={pageForm.visualDesign?.legacyTypography?.[key]} defaults={{font:'Roboto',size,weight,color:pageForm.visualDesign?.legacyAppearance?.[colorKey]??defaultColor??LEGACY_COLORS[colorKey]}} onChange={patch=>editTextStyle(key,patch)} onReset={()=>editTextStyle(key,null)}/> : null;
   const removeSection = (index:number) => setPageForm(old=>remapTypography({...old,sections:old.sections.filter((_,i)=>i!==index)},key=>moveSectionKey(key,(i,rest)=>i===index?null:`section.${i>index?i-1:i}.${rest}`)));
   const removeCard = (section:number,index:number) => setPageForm(old=>remapTypography({...old,sections:old.sections.map((sec,i)=>i===section?{...sec,items:(sec.items||[]).filter((_,j)=>j!==index)}:sec)},key=>moveCardKey(key,section,i=>i===index?null:i>index?i-1:i)));
@@ -527,7 +539,7 @@ export default function AdminWebsiteManagementPage() {
                   <label className="block">Subtitle<input className="input-field mt-1" data-preview-field="subtitle" value={pageForm.subtitle} onChange={e => setField('subtitle', e.target.value)} /></label>
                   {textEditor('title','Page title',32,700,'bannerTitle')}
                   {textEditor('subtitle','Subtitle',14,400,'bannerSubtitle')}
-                  <ImageEditor previewField="hero" label="Hero / banner image" value={pageForm.heroImage} alt={pageForm.title || 'Hero preview'} kind="hero" busy={uploadTarget === 'hero'} error={imageError?.target === 'hero' ? imageError.message : undefined} disabled={saving || uploading} onChange={url => { setImageError(null); setField('heroImage', url); }} onUpload={file => void upload('hero', file, url => setField('heroImage', url))} />
+                  <ImageEditor {...imageLayoutProps("hero")} previewField="hero" label="Hero / banner image" value={pageForm.heroImage} alt={pageForm.title || 'Hero preview'} kind="hero" busy={uploadTarget === 'hero'} error={imageError?.target === 'hero' ? imageError.message : undefined} disabled={saving || uploading} onChange={url => { setImageError(null); setField('heroImage', url); }} onUpload={file => void upload('hero', file, url => setField('heroImage', url))} />
                   <label className="block">Main page content<textarea rows={5} className="input-field mt-1" data-preview-field="main" value={pageForm.content} onChange={e => setField('content', e.target.value)} /></label>
                   {textEditor('main','Main page text',14,400,'body')}
                 </section>
@@ -540,7 +552,7 @@ export default function AdminWebsiteManagementPage() {
                     {textEditor(`section.${si}.heading`,'Section heading',24,700,'heading')}
                     <label className="block">Section body<textarea rows={3} className="input-field mt-1" data-preview-field={`section.${si}.body`} value={sec.body} onChange={e => updateSection(si, { body: e.target.value })} /></label>
                     {textEditor(`section.${si}.body`,'Section body',14,400,'body')}
-                    <ImageEditor previewField={`section.${si}.image`} label="Section image" value={sec.image} alt={sec.heading || 'Section preview'} kind="section" busy={uploadTarget === `section-${si}`} error={imageError?.target === `section-${si}` ? imageError.message : undefined} disabled={saving || uploading} onChange={url => { setImageError(null); updateSection(si, { image: url }); }} onUpload={file => void upload(`section-${si}`, file, url => updateSection(si, { image: url }))} />
+                    <ImageEditor {...imageLayoutProps(`section.${si}.image`)} previewField={`section.${si}.image`} label="Section image" value={sec.image} alt={sec.heading || 'Section preview'} kind="section" busy={uploadTarget === `section-${si}`} error={imageError?.target === `section-${si}` ? imageError.message : undefined} disabled={saving || uploading} onChange={url => { setImageError(null); updateSection(si, { image: url }); }} onUpload={file => void upload(`section-${si}`, file, url => updateSection(si, { image: url }))} />
                     <div className="flex items-center justify-between"><strong>Cards / image gallery items</strong><button type="button" className="btn-outline" onClick={() => updateSection(si, { items: [...(sec.items || []), { title: '', description: '', tag: '', meta: '', image: '' }] })}><Plus className="h-4 w-4" /> Add card</button></div>
                     <p className="text-[12px] text-slate-500">Add one card per course, service, project or photo. Each card can have its own image, title and description.</p>
                     {(sec.items || []).map((item, ii) => <div key={ii} className="space-y-2 rounded-lg border bg-white p-3">
@@ -552,7 +564,7 @@ export default function AdminWebsiteManagementPage() {
                       <div className="grid gap-2 xl:grid-cols-2"><label>Tag<input className="input-field mt-1" data-preview-field={`section.${si}.card.${ii}.tag`} value={item.tag || ''} onChange={e => updateItem(si, ii, { tag: e.target.value })} /></label><label>Additional information<input className="input-field mt-1" data-preview-field={`section.${si}.card.${ii}.meta`} value={item.meta || ''} onChange={e => updateItem(si, ii, { meta: e.target.value })} /></label></div>
                       {textEditor(`section.${si}.card.${ii}.tag`,'Tag',12,600,'accent')}
                       {textEditor(`section.${si}.card.${ii}.meta`,'Additional information',12,500,'accent')}
-                      <ImageEditor previewField={`section.${si}.card.${ii}.image`} label="Card image" value={item.image} alt={item.title || 'Card preview'} kind="card" busy={uploadTarget === `card-${si}-${ii}`} error={imageError?.target === `card-${si}-${ii}` ? imageError.message : undefined} disabled={saving || uploading} onChange={url => { setImageError(null); updateItem(si, ii, { image: url }); }} onUpload={file => void upload(`card-${si}-${ii}`, file, url => updateItem(si, ii, { image: url }))} />
+                      <ImageEditor {...imageLayoutProps(`section.${si}.card.${ii}.image`)} previewField={`section.${si}.card.${ii}.image`} label="Card image" value={item.image} alt={item.title || 'Card preview'} kind="card" busy={uploadTarget === `card-${si}-${ii}`} error={imageError?.target === `card-${si}-${ii}` ? imageError.message : undefined} disabled={saving || uploading} onChange={url => { setImageError(null); updateItem(si, ii, { image: url }); }} onUpload={file => void upload(`card-${si}-${ii}`, file, url => updateItem(si, ii, { image: url }))} />
                     </div>)}
                   </div>)}
                 </section>

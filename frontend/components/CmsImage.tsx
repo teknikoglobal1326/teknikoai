@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ImageOff } from 'lucide-react';
+import { validImageStyle, type LegacyImageStyle } from '@/types/visualDesign';
 import { resolveMediaUrl } from '@/services/api';
 
 export type CmsImageKind = 'hero' | 'section' | 'card';
@@ -18,10 +19,24 @@ const imageClass: Record<CmsImageKind, string> = {
 };
 
 // A keyed child resets loading/error state whenever the stored image URL changes.
-function ImageFrame({ src, alt, kind }: { src: string; alt: string; kind: CmsImageKind }) {
+function ImageFrame({ src, alt, kind, layout }: { src: string; alt: string; kind: CmsImageKind; layout?: LegacyImageStyle }) {
   const [failed, setFailed] = useState(false);
+  const custom = validImageStyle(layout) ? layout : undefined;
+  const height = custom?.height;
+  const fixed = typeof height === 'number';
+  const auto = height === 'auto';
+  const frameStyle: React.CSSProperties | undefined = custom ? {
+    width: `${custom.width}${custom.unit}`, maxWidth: '100%',
+    marginLeft: custom.align === 'left' ? 0 : 'auto', marginRight: custom.align === 'right' ? 0 : 'auto',
+    ...(fixed || auto ? { aspectRatio: 'auto', height: fixed ? height : 'auto' } : {}),
+  } : undefined;
+  const imgStyle: React.CSSProperties | undefined = custom ? {
+    ...(fixed || auto ? { height: fixed ? '100%' : 'auto', maxHeight: 'none', width: '100%' } : {}),
+    objectFit: custom.fit === 'default' ? (fixed ? (kind === 'section' ? 'contain' : 'cover') : undefined) : custom.fit,
+    objectPosition: custom.position,
+  } : undefined;
   return (
-    <div className={frame[kind]}>
+    <div className={frame[kind]} style={frameStyle} data-cms-image-layout={custom ? 'custom' : undefined}>
       {failed ? (
         <div role="img" aria-label={`${alt}: image unavailable`} className="flex h-full min-h-[120px] flex-col items-center justify-center gap-2 p-4 text-center text-[12px] text-slate-500">
           <ImageOff className="h-6 w-6" aria-hidden="true" />
@@ -31,7 +46,7 @@ function ImageFrame({ src, alt, kind }: { src: string; alt: string; kind: CmsIma
         <img
           src={src}
           alt={alt}
-          className={imageClass[kind]}
+          className={imageClass[kind]} style={imgStyle}
           loading={kind === 'hero' ? 'eager' : 'lazy'}
           decoding="async"
           onError={() => setFailed(true)}
@@ -41,8 +56,8 @@ function ImageFrame({ src, alt, kind }: { src: string; alt: string; kind: CmsIma
   );
 }
 
-export function CmsImage({ url, alt, kind }: { url?: string; alt: string; kind: CmsImageKind }) {
+export function CmsImage({ url, alt, kind, layout }: { url?: string; alt: string; kind: CmsImageKind; layout?: LegacyImageStyle }) {
   const src = resolveMediaUrl(url?.trim());
   if (!src) return null;
-  return <ImageFrame key={src} src={src} alt={alt} kind={kind} />;
+  return <ImageFrame key={src} src={src} alt={alt} kind={kind} layout={layout} />;
 }
