@@ -8,7 +8,8 @@ import { CMS_PAGES_CHANGED, cmsPageUrl, isValidCustomSlug, listCmsPages, slugify
 import type { PageContent, WebsiteSettings } from '@/types';
 import { useSettings } from '@/context/SettingsContext';
 import { CmsImage, type CmsImageKind } from '@/components/CmsImage';
-import { CmsPageLayout, swapCmsItems, getCmsBlocks, moveCmsBlock, splitCmsSection } from '@/components/public/CmsPageLayout';
+import { swapCmsItems, getCmsBlocks, moveCmsBlock, splitCmsSection } from '@/components/public/CmsPageLayout';
+import WebsitePreviewFrame, { type PreviewMode } from '@/components/page-builder/WebsitePreviewFrame';
 import VisualPageBuilder from '@/components/page-builder/VisualPageBuilder';
 import { emptyDesign, importLegacy } from '@/components/page-builder/designUtils';
 import { isVisualDesign, isPublishableDesign } from '@/types/visualDesign';
@@ -27,8 +28,9 @@ const IMAGE_GUIDANCE: Record<CmsImageKind, string> = {
   card: 'Recommended 800 × 450 px. Cards use a consistent 16:9 image area.',
 };
 
-function ImageEditor({ label, value, alt, kind, busy, disabled, error, onChange, onUpload }: {
+function ImageEditor({ label, value, alt, kind, busy, disabled, error, onChange, onUpload, previewField }: {
   label: string;
+  previewField?: string;
   value?: string;
   alt: string;
   kind: CmsImageKind;
@@ -56,7 +58,7 @@ function ImageEditor({ label, value, alt, kind, busy, disabled, error, onChange,
           No image selected (optional)
         </div>
       )}
-      <input id={id} className="input-field" value={value || ''} disabled={disabled} placeholder="Paste image URL or upload a file" onChange={e => onChange(e.target.value)} />
+      <input id={id} data-preview-field={previewField} className="input-field" value={value || ''} disabled={disabled} placeholder="Paste image URL or upload a file" onChange={e => onChange(e.target.value)} />
       <div className="flex flex-wrap items-center gap-2">
         <input ref={fileInput} type="file" accept={IMAGE_TYPES.join(',')} className="hidden" disabled={disabled} onChange={e => {
           const file = e.currentTarget.files?.[0];
@@ -75,35 +77,6 @@ function ImageEditor({ label, value, alt, kind, busy, disabled, error, onChange,
   );
 }
 
-type PreviewMode = 'fit' | 'phone' | 'tablet' | 'desktop';
-
-function ResponsivePreviewFrame({ mode, actualSize, children }: { mode: PreviewMode; actualSize: boolean; children: React.ReactNode }) {
-  const outerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLDivElement>(null);
-  const [available, setAvailable] = useState(0);
-  const [height, setHeight] = useState(0);
-  useEffect(() => {
-    const outer = outerRef.current;
-    const canvas = canvasRef.current;
-    if (!outer || !canvas) return;
-    const measure = () => { setAvailable(outer.clientWidth); setHeight(canvas.offsetHeight); };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(outer); observer.observe(canvas);
-    return () => observer.disconnect();
-  }, []);
-  const width = mode === 'desktop' ? 1120 : mode === 'tablet' ? 800 : 390;
-  const scale = mode === 'fit' || actualSize || !available ? 1 : Math.min(1, available / width);
-  const fitted = mode !== 'fit' && !actualSize;
-  return <div ref={outerRef} className="w-full min-w-0">
-    <div className="relative mx-auto" style={mode === 'fit' ? { width: '100%' } : { width: width * scale, height: fitted && height ? height * scale : undefined, overflow: fitted && height ? 'hidden' : undefined }}>
-      <div ref={canvasRef} className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm" style={mode === 'fit' ? { width: '100%' } : { width, transform: fitted ? `scale(${scale})` : undefined, transformOrigin: 'top left', position: fitted && height ? 'absolute' : undefined, top: 0, left: 0 }}>
-        {children}
-      </div>
-    </div>
-  </div>;
-}
-
 export default function AdminWebsiteManagementPage() {
   const { settings, refreshSettings } = useSettings();
   type PageForm = Omit<PageContent, '_id'>;
@@ -116,6 +89,7 @@ export default function AdminWebsiteManagementPage() {
   const [slugEdited, setSlugEdited] = useState(false);
   const [focusBlock, setFocusBlock] = useState<{ index: number; kind: 'text' | 'image' | 'cards' } | null>(null);
   const [previewMode, setPreviewMode] = useState<PreviewMode>('desktop');
+  const [arrangePreview, setArrangePreview] = useState(false);
   const [widePreview, setWidePreview] = useState(false);
   const [actualPreviewSize, setActualPreviewSize] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -143,7 +117,7 @@ export default function AdminWebsiteManagementPage() {
 
   const openEdit = (p: CmsPage) => {
     setEditingId(p._id); setVisualMode(isVisualDesign(p.visualDesign) && !p.visualDesign.legacyAppearance);
-    setPreviewMode('desktop'); setWidePreview(false); setActualPreviewSize(false);
+    setPreviewMode('desktop'); setWidePreview(false); setActualPreviewSize(false); setArrangePreview(false);
     setPageForm({ title: p.title, slug: p.slug, subtitle: p.subtitle || '', heroImage: p.heroImage || '', content: p.content || '', sections: (p.sections || []).map(sec => ({ ...sec, items: (sec.items || []).map(item => ({ ...item })) })), seoTitle: p.seoTitle || '', seoDescription: p.seoDescription || '', isPublished: p.isPublished, visualDesign: isVisualDesign(p.visualDesign) ? p.visualDesign : undefined });
     setAddToHeader(false); setSlugEdited(true); setFormError(''); setImageError(null); setModalOpen(true);
   };
@@ -240,6 +214,15 @@ export default function AdminWebsiteManagementPage() {
   const setField = <K extends keyof PageForm,>(key: K, value: PageForm[K]) => setPageForm(old => ({ ...old, [key]: value }));
   const updateSection = (index: number, patch: Partial<PageContent['sections'][number]>) => setPageForm(old => ({ ...old, sections: old.sections.map((sec, i) => i === index ? { ...sec, ...patch } : sec) }));
   const updateItem = (si: number, ii: number, patch: Partial<NonNullable<PageContent['sections'][number]['items']>[number]>) => setPageForm(old => ({ ...old, sections: old.sections.map((sec, i) => i === si ? { ...sec, items: (sec.items || []).map((item, j) => j === ii ? { ...item, ...patch } : item) } : sec) }));
+  const focusPreviewField = (field: string) => {
+    if (saving || uploading) return;
+    setWidePreview(false);
+    requestAnimationFrame(() => {
+      const input = Array.from(document.querySelectorAll<HTMLElement>('[data-preview-field]')).find(el => el.dataset.previewField === field);
+      input?.scrollIntoView({block:'center',behavior:'smooth'});
+      input?.focus({preventScroll:true});
+    });
+  };
   const editTextStyle = (key:string,patch:TextStyle|null) => setPageForm(old=>{
     if(old.visualDesign && !old.visualDesign.legacyAppearance)return old;
     const design=old.visualDesign||{...emptyDesign(),legacyAppearance:{}};
@@ -311,7 +294,7 @@ export default function AdminWebsiteManagementPage() {
           disabled={saving || loadingPages}
           onClick={() => {
             setEditingId(null); setVisualMode(true);
-            setPreviewMode('desktop'); setWidePreview(false); setActualPreviewSize(false);
+            setPreviewMode('desktop'); setWidePreview(false); setActualPreviewSize(false); setArrangePreview(false);
             setPageForm({ ...blankPage(), visualDesign: emptyDesign() }); setSlugEdited(false); setAddToHeader(true); setFormError(''); setImageError(null);
             setModalOpen(true);
           }}
@@ -362,7 +345,7 @@ export default function AdminWebsiteManagementPage() {
                           type="button"
                           disabled={saving}
                           onClick={() => openEdit(p)}
-                          title="Manage page"
+                          title="Edit page with actual website preview" aria-label={`Edit ${p.title} with website preview`}
                           className="rounded p-1.5 text-[#155eef] hover:bg-[#eef4ff]"
                         >
                           <Edit2 className="h-4 w-4" />
@@ -507,13 +490,13 @@ export default function AdminWebsiteManagementPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-3">
           <div role="dialog" aria-modal="true" aria-label={editingId ? 'Edit page' : 'Create custom page'} className="flex h-[96vh] max-h-full w-full max-w-[1800px] flex-col overflow-hidden rounded-2xl bg-white shadow-xl">
             <div className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
-              <div><h2 className="font-bold text-[#102f68]">{editingId ? 'Edit Page' : 'Create Custom Page'}</h2><p className="text-[14px] text-slate-500">Visual page builder — edit content and arrange the live preview.</p></div>
+              <div><h2 className="font-bold text-[#102f68]">{editingId ? 'Edit Page' : 'Create Custom Page'}</h2><p className="text-[14px] text-slate-500">Edit the original website layout with a live, responsive preview.</p></div>
               <div className="flex flex-wrap items-center gap-2"><button type="button" disabled={saving || uploading} className="btn-outline" onClick={()=>{if(visualMode&&!editingId&&pageForm.visualDesign?.elements.length===0&&!pageForm.visualDesign.legacyAppearance)setPageForm(old=>({...old,visualDesign:undefined}));setVisualMode(v=>!v);}}>{visualMode?'Original layout & colors':'Visual designer'}</button><button type="button" onClick={closeModal} disabled={saving || uploading} aria-label="Close"><X className="h-5 w-5" /></button></div>
             </div>
             {formError && <div role="alert" className="mx-4 mt-2 shrink-0 rounded bg-red-50 p-3 text-red-700">{formError}</div>}
             <form onSubmit={handleSavePage} onInvalidCapture={() => setWidePreview(false)} className="flex min-h-0 flex-1 flex-col">
               {visualMode ? (pageForm.visualDesign && !pageForm.visualDesign.legacyAppearance ? (
-                <VisualPageBuilder design={pageForm.visualDesign} disabled={saving || uploading} uploading={uploading} imageError={imageError?.message} onChange={visualDesign=>setPageForm(old=>({...old,visualDesign}))} onUpload={(id,file,apply)=>{void upload(`visual-${id}`,file,apply);}} settings={<div className="space-y-3">
+                <VisualPageBuilder websitePreview={(device, actualSize, onSelect) => <WebsitePreviewFrame page={pageForm} mode={device === 'mobile' ? 'phone' : device} actualSize={actualSize} disabled={saving || uploading} onElement={onSelect}/>} design={pageForm.visualDesign} disabled={saving || uploading} uploading={uploading} imageError={imageError?.message} onChange={visualDesign=>setPageForm(old=>({...old,visualDesign}))} onUpload={(id,file,apply)=>{void upload(`visual-${id}`,file,apply);}} settings={<div className="space-y-3">
                   <label className="block">Page title (navigation / SEO)<input required className="input-field mt-1" value={pageForm.title} onChange={e=>{const title=e.target.value;setPageForm(old=>({...old,title,slug:!editingId&&!slugEdited?slugifyPage(title):old.slug}));}}/></label>
                   <label className="block">URL slug<input required readOnly={!!editingId} className="input-field mt-1" value={pageForm.slug} onChange={e=>{setSlugEdited(true);setField('slug',e.target.value.toLowerCase());}}/></label>
                   <label className="block">Subtitle (legacy fallback)<input className="input-field mt-1" value={pageForm.subtitle} onChange={e=>setField('subtitle',e.target.value)}/></label>
@@ -527,7 +510,7 @@ export default function AdminWebsiteManagementPage() {
               ) : (
                 <div className="grid min-h-0 flex-1 grid-cols-1 overflow-auto sm:grid-cols-2">
                   <div className="space-y-4 p-5"><h3 className="font-bold text-[#102f68]">Start visual editing</h3><p>Convert this page's existing content into independent editable elements. Its original content is kept. Conversion changes the layout; use Original layout & colors to recolor without conversion.</p><button type="button" disabled={saving||uploading} className="btn-primary" onClick={()=>{try{if(pageForm.visualDesign?.legacyAppearance&&!confirm('Convert to the free-position layout? Current original-layout colors will be replaced.'))return;const design=importLegacy(pageForm);setPageForm(old=>({...old,visualDesign:design}));setFormError('');}catch(err){setFormError((err as Error).message);}}}>Convert existing page to visual design</button><button type="button" className="btn-outline" onClick={()=>{if(pageForm.visualDesign?.legacyAppearance&&!confirm('Replace the original-layout colors with a blank visual canvas?'))return;setPageForm(old=>({...old,visualDesign:emptyDesign()}));setFormError('');}}>Start with blank canvas</button><button type="button" className="btn-outline" onClick={()=>setVisualMode(false)}>Edit original content instead</button></div>
-                  <aside className="overflow-auto border-l bg-slate-100 p-3"><div className="bg-white"><CmsPageLayout page={pageForm}/></div></aside>
+                  <aside className="overflow-auto border-l bg-slate-100 p-3"><WebsitePreviewFrame page={pageForm} mode="desktop" disabled={saving || uploading}/></aside>
                 </div>
               )) : (<>
               {pageForm.visualDesign && !pageForm.visualDesign.legacyAppearance && <div className="shrink-0 bg-amber-50 p-2 text-[12px] text-amber-800">A visual design is active. Edits here only change the legacy fallback, not the visual canvas.</div>}
@@ -538,14 +521,14 @@ export default function AdminWebsiteManagementPage() {
                 <section className="space-y-3 rounded-xl border p-4">
                   <h3 className="font-bold text-[#102f68]">Page details</h3>
                   <div className="grid gap-3 xl:grid-cols-2">
-                    <label>Page title *<input required className="input-field mt-1" value={pageForm.title} onChange={e => { const title = e.target.value; setPageForm(old => ({ ...old, title, slug: !editingId && !slugEdited ? slugifyPage(title) : old.slug })); }} /></label>
+                    <label>Page title *<input required className="input-field mt-1" data-preview-field="title" value={pageForm.title} onChange={e => { const title = e.target.value; setPageForm(old => ({ ...old, title, slug: !editingId && !slugEdited ? slugifyPage(title) : old.slug })); }} /></label>
                     <label>URL slug *<input required readOnly={!!editingId} className="input-field mt-1" value={pageForm.slug} onChange={e => { setSlugEdited(true); setField('slug', e.target.value.toLowerCase()); }} /><span className="mt-1 block text-[12px] text-slate-500">{cmsPageUrl({slug: slugifyPage(pageForm.slug) || 'your-page'})}{editingId ? ' · Existing URL kept stable' : ''}</span></label>
                   </div>
-                  <label className="block">Subtitle<input className="input-field mt-1" value={pageForm.subtitle} onChange={e => setField('subtitle', e.target.value)} /></label>
+                  <label className="block">Subtitle<input className="input-field mt-1" data-preview-field="subtitle" value={pageForm.subtitle} onChange={e => setField('subtitle', e.target.value)} /></label>
                   {textEditor('title','Page title',32,700,'bannerTitle')}
                   {textEditor('subtitle','Subtitle',14,400,'bannerSubtitle')}
-                  <ImageEditor label="Hero / banner image" value={pageForm.heroImage} alt={pageForm.title || 'Hero preview'} kind="hero" busy={uploadTarget === 'hero'} error={imageError?.target === 'hero' ? imageError.message : undefined} disabled={saving || uploading} onChange={url => { setImageError(null); setField('heroImage', url); }} onUpload={file => void upload('hero', file, url => setField('heroImage', url))} />
-                  <label className="block">Main page content<textarea rows={5} className="input-field mt-1" value={pageForm.content} onChange={e => setField('content', e.target.value)} /></label>
+                  <ImageEditor previewField="hero" label="Hero / banner image" value={pageForm.heroImage} alt={pageForm.title || 'Hero preview'} kind="hero" busy={uploadTarget === 'hero'} error={imageError?.target === 'hero' ? imageError.message : undefined} disabled={saving || uploading} onChange={url => { setImageError(null); setField('heroImage', url); }} onUpload={file => void upload('hero', file, url => setField('heroImage', url))} />
+                  <label className="block">Main page content<textarea rows={5} className="input-field mt-1" data-preview-field="main" value={pageForm.content} onChange={e => setField('content', e.target.value)} /></label>
                   {textEditor('main','Main page text',14,400,'body')}
                 </section>
                 <section className="space-y-4 rounded-xl border p-4">
@@ -553,23 +536,23 @@ export default function AdminWebsiteManagementPage() {
                   {!pageForm.sections.length && <p className="text-slate-500">Add separate text, image or card sections to arrange them independently. Main text and banner can also be moved from the preview.</p>}
                   {pageForm.sections.map((sec, si) => <div key={si} id={`cms-edit-section-${si}`} className="space-y-3 rounded-xl border bg-slate-50 p-4">
                     <div className="flex items-center justify-between"><strong>Section {si + 1}</strong><div className="flex gap-2"><button type="button" title="Move up" disabled={si === 0 && !pageForm.heroImage && !pageForm.content} onClick={() => moveSection(si, -1)}><ArrowUp className="h-4 w-4" /></button><button type="button" title="Move down" disabled={si === pageForm.sections.length - 1} onClick={() => moveSection(si, 1)}><ArrowDown className="h-4 w-4" /></button><button type="button" title="Remove section" className="text-red-600" onClick={() => removeSection(si)}><Trash2 className="h-4 w-4" /></button></div></div>
-                    <label className="block">Section heading<input className="input-field mt-1" value={sec.heading} onChange={e => updateSection(si, { heading: e.target.value })} /></label>
+                    <label className="block">Section heading<input className="input-field mt-1" data-preview-field={`section.${si}.heading`} value={sec.heading} onChange={e => updateSection(si, { heading: e.target.value })} /></label>
                     {textEditor(`section.${si}.heading`,'Section heading',24,700,'heading')}
-                    <label className="block">Section body<textarea rows={3} className="input-field mt-1" value={sec.body} onChange={e => updateSection(si, { body: e.target.value })} /></label>
+                    <label className="block">Section body<textarea rows={3} className="input-field mt-1" data-preview-field={`section.${si}.body`} value={sec.body} onChange={e => updateSection(si, { body: e.target.value })} /></label>
                     {textEditor(`section.${si}.body`,'Section body',14,400,'body')}
-                    <ImageEditor label="Section image" value={sec.image} alt={sec.heading || 'Section preview'} kind="section" busy={uploadTarget === `section-${si}`} error={imageError?.target === `section-${si}` ? imageError.message : undefined} disabled={saving || uploading} onChange={url => { setImageError(null); updateSection(si, { image: url }); }} onUpload={file => void upload(`section-${si}`, file, url => updateSection(si, { image: url }))} />
+                    <ImageEditor previewField={`section.${si}.image`} label="Section image" value={sec.image} alt={sec.heading || 'Section preview'} kind="section" busy={uploadTarget === `section-${si}`} error={imageError?.target === `section-${si}` ? imageError.message : undefined} disabled={saving || uploading} onChange={url => { setImageError(null); updateSection(si, { image: url }); }} onUpload={file => void upload(`section-${si}`, file, url => updateSection(si, { image: url }))} />
                     <div className="flex items-center justify-between"><strong>Cards / image gallery items</strong><button type="button" className="btn-outline" onClick={() => updateSection(si, { items: [...(sec.items || []), { title: '', description: '', tag: '', meta: '', image: '' }] })}><Plus className="h-4 w-4" /> Add card</button></div>
                     <p className="text-[12px] text-slate-500">Add one card per course, service, project or photo. Each card can have its own image, title and description.</p>
                     {(sec.items || []).map((item, ii) => <div key={ii} className="space-y-2 rounded-lg border bg-white p-3">
                       <div className="flex items-center justify-between"><strong>Card {ii + 1}</strong><div className="flex gap-2"><button type="button" title="Move card earlier" aria-label="Move card earlier" disabled={ii === 0} onClick={() => moveCardTo(si, ii, ii - 1)}><ArrowUp className="h-4 w-4" /></button><button type="button" title="Move card later" aria-label="Move card later" disabled={ii === (sec.items || []).length - 1} onClick={() => moveCardTo(si, ii, ii + 1)}><ArrowDown className="h-4 w-4" /></button><button type="button" title="Remove card" className="text-red-600" onClick={() => removeCard(si,ii)}><Trash2 className="h-4 w-4" /></button></div></div>
-                      <label className="block">Card title<input data-card-title required className="input-field mt-1" value={item.title} onChange={e => updateItem(si, ii, { title: e.target.value })} /></label>
+                      <label className="block">Card title<input data-card-title required className="input-field mt-1" data-preview-field={`section.${si}.card.${ii}.title`} value={item.title} onChange={e => updateItem(si, ii, { title: e.target.value })} /></label>
                       {textEditor(`section.${si}.card.${ii}.title`,'Card title',16,700,'cardTitle')}
-                      <label className="block">Description<textarea rows={2} className="input-field mt-1" value={item.description} onChange={e => updateItem(si, ii, { description: e.target.value })} /></label>
+                      <label className="block">Description<textarea rows={2} className="input-field mt-1" data-preview-field={`section.${si}.card.${ii}.description`} value={item.description} onChange={e => updateItem(si, ii, { description: e.target.value })} /></label>
                       {textEditor(`section.${si}.card.${ii}.description`,'Card description',14,400,'cardText')}
-                      <div className="grid gap-2 xl:grid-cols-2"><label>Tag<input className="input-field mt-1" value={item.tag || ''} onChange={e => updateItem(si, ii, { tag: e.target.value })} /></label><label>Additional information<input className="input-field mt-1" value={item.meta || ''} onChange={e => updateItem(si, ii, { meta: e.target.value })} /></label></div>
+                      <div className="grid gap-2 xl:grid-cols-2"><label>Tag<input className="input-field mt-1" data-preview-field={`section.${si}.card.${ii}.tag`} value={item.tag || ''} onChange={e => updateItem(si, ii, { tag: e.target.value })} /></label><label>Additional information<input className="input-field mt-1" data-preview-field={`section.${si}.card.${ii}.meta`} value={item.meta || ''} onChange={e => updateItem(si, ii, { meta: e.target.value })} /></label></div>
                       {textEditor(`section.${si}.card.${ii}.tag`,'Tag',12,600,'accent')}
                       {textEditor(`section.${si}.card.${ii}.meta`,'Additional information',12,500,'accent')}
-                      <ImageEditor label="Card image" value={item.image} alt={item.title || 'Card preview'} kind="card" busy={uploadTarget === `card-${si}-${ii}`} error={imageError?.target === `card-${si}-${ii}` ? imageError.message : undefined} disabled={saving || uploading} onChange={url => { setImageError(null); updateItem(si, ii, { image: url }); }} onUpload={file => void upload(`card-${si}-${ii}`, file, url => updateItem(si, ii, { image: url }))} />
+                      <ImageEditor previewField={`section.${si}.card.${ii}.image`} label="Card image" value={item.image} alt={item.title || 'Card preview'} kind="card" busy={uploadTarget === `card-${si}-${ii}`} error={imageError?.target === `card-${si}-${ii}` ? imageError.message : undefined} disabled={saving || uploading} onChange={url => { setImageError(null); updateItem(si, ii, { image: url }); }} onUpload={file => void upload(`card-${si}-${ii}`, file, url => updateItem(si, ii, { image: url }))} />
                     </div>)}
                   </div>)}
                 </section>
@@ -581,23 +564,21 @@ export default function AdminWebsiteManagementPage() {
               <aside aria-label="Live page preview" className="flex min-h-[440px] min-w-0 flex-col border-t bg-slate-100 sm:min-h-0 sm:border-l sm:border-t-0">
                 <div className="shrink-0 space-y-2 border-b bg-white p-3 sm:max-h-[45%] sm:overflow-y-auto sm:overscroll-contain">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-bold text-[#102f68]">Live page preview</h3>
+                    <h3 className="font-bold text-[#102f68]">Actual website preview</h3>
                     <div className="flex flex-wrap gap-1" role="group" aria-label="Preview width">
                       {(['desktop', 'tablet', 'phone', 'fit'] as const).map(mode => <button key={mode} type="button" aria-pressed={previewMode === mode} onClick={() => setPreviewMode(mode)} className={`rounded-md border px-2 py-1 text-[12px] font-medium ${previewMode === mode ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white text-slate-600'}`}>{mode === 'fit' ? 'Fit' : mode === 'phone' ? 'Phone' : mode === 'tablet' ? 'Tablet' : 'Desktop'}</button>)}
                     </div>
                     <button type="button" aria-pressed={widePreview} onClick={() => setWidePreview(old => !old)} className="hidden items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[12px] text-[#102f68] sm:inline-flex">{widePreview ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}{widePreview ? 'Equal panels' : 'Wider preview'}</button>
                   </div>
                   <p className="break-all text-[12px] text-slate-500">{cmsPageUrl({ slug: slugifyPage(pageForm.slug) || 'your-page' })} · Unsaved changes</p>
-                  <p className="text-[12px] text-slate-600">Drag a card by its blue handle onto any other card in the same grid to swap positions, including across rows and columns. Use the four arrows, or select a card and tap Place here. Text and image blocks can be reordered vertically. Split combined sections with the scissors button. The page title and final CTA stay fixed.</p>
+                  <div role="group" aria-label="Preview editing mode" className="flex flex-wrap gap-2"><button type="button" aria-pressed={!arrangePreview} className={`rounded border px-3 py-1 text-[12px] ${!arrangePreview?'border-blue-600 bg-blue-50 text-blue-700':'border-slate-200'}`} onClick={()=>setArrangePreview(false)}>Website design</button><button type="button" aria-pressed={arrangePreview} className={`rounded border px-3 py-1 text-[12px] ${arrangePreview?'border-blue-600 bg-blue-50 text-blue-700':'border-slate-200'}`} onClick={()=>setArrangePreview(true)}>Arrange content</button></div>
+                  <p className="text-[12px] text-slate-600">{arrangePreview ? 'Drag blocks and cards or use the arrow controls. Switch back to Website design to see the exact visitor layout.' : 'Shows the public header, footer and website styling. Click text or cards to edit their fields. Changes appear immediately without publishing.'}</p>
                   <div className="flex flex-wrap gap-2" aria-label="Add movable content"><button type="button" disabled={saving || uploading} className="btn-outline" onClick={() => addContentBlock('text')}><Plus className="h-4 w-4" /> Text</button><button type="button" disabled={saving || uploading} className="btn-outline" onClick={() => addContentBlock('image')}><Plus className="h-4 w-4" /> Image</button><button type="button" disabled={saving || uploading} className="btn-outline" onClick={() => addContentBlock('cards')}><Plus className="h-4 w-4" /> Cards</button></div>
-                  {getCmsBlocks(pageForm).length < 2 && <p className="text-[12px] text-blue-700">Add another block to change the order. A single block has no other position.</p>}
+                  {arrangePreview && getCmsBlocks(pageForm).length < 2 && <p className="text-[12px] text-blue-700">Add another block to change the order. A single block has no other position.</p>}
                   {previewMode !== 'fit' && <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-slate-500"><span>{previewMode === 'desktop' ? 'Desktop · 3 columns' : previewMode === 'tablet' ? 'Tablet · 2 columns' : 'Phone · 1 column'} · {actualPreviewSize ? 'Actual size; scroll if needed' : 'Scaled to fit the panel'}</span><button type="button" className="rounded border px-2 py-1 text-blue-700" aria-pressed={actualPreviewSize} onClick={() => setActualPreviewSize(old => !old)}>{actualPreviewSize ? 'Fit to panel' : 'Actual size'}</button></div>}
                 </div>
                 <div className="min-h-0 flex-1 overflow-auto p-3 sm:overscroll-contain">
-                  <ResponsivePreviewFrame mode={previewMode} actualSize={actualPreviewSize}>
-                    <div className="border-b px-3 py-2 text-[12px] font-semibold text-slate-500">TeknikoAI · Page content preview</div>
-                    <CmsPageLayout page={pageForm} editor={{ disabled: saving || uploading, moveBlock: moveBlockTo, splitSection, moveCard: moveCardTo }} />
-                  </ResponsivePreviewFrame>
+                  <WebsitePreviewFrame page={pageForm} mode={previewMode} actualSize={actualPreviewSize} disabled={saving || uploading} onField={focusPreviewField} editor={arrangePreview ? { disabled: saving || uploading, moveBlock: moveBlockTo, splitSection, moveCard: moveCardTo } : undefined} />
                 </div>
               </aside>
               </div>

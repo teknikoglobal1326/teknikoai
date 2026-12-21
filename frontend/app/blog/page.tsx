@@ -1,79 +1,82 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Search } from 'lucide-react';
+import { ArrowLeft, Calendar, User } from 'lucide-react';
 import { PublicShell } from '@/components/public/PublicShell';
-import { apiRequest, resolveMediaUrl } from '@/services/api';
+import { apiRequest } from '@/services/api';
+import { BlogMedia, blogDate, type BlogRecord } from '@/app/blog/BlogMedia';
+import styles from '@/app/blog/Blog.module.css';
 
-export default function BlogPage() {
-  const [blogs, setBlogs] = useState<any[]>([]);
-  const [search, setSearch] = useState('');
+export default function BlogDetailPage({ params }: { params: { slug: string } }) {
+  const [blog, setBlog] = useState<BlogRecord | null>(null);
   const [loading, setLoading] = useState(true);
+  const [retry, setRetry] = useState(0);
+  const [error, setError] = useState(false);
+
+  // A new article starts below the navbar, not at the previous listing's scroll offset.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [params.slug]);
 
   useEffect(() => {
+    const controller = new AbortController();
     setLoading(true);
-    const params = new URLSearchParams({ status: 'Published', limit: '30' });
-    if (search) params.set('search', search);
-    apiRequest<any[]>(`/blogs?${params.toString()}`, { skipAuth: true })
-      .then((res) => setBlogs(res.data || []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [search]);
+    setBlog(null);
+    setError(false);
+    apiRequest<BlogRecord>(`/blogs/${encodeURIComponent(params.slug)}`, { skipAuth: true, signal: controller.signal })
+      .then((res) => { if (!controller.signal.aborted) setBlog(res.data || null); })
+      .catch(() => { if (!controller.signal.aborted) setError(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [params.slug, retry]);
+
+  const date = blog ? blogDate(blog) : null;
 
   return (
     <PublicShell>
-      <section
-        className="py-12 text-white"
-        style={{ background: 'linear-gradient(120deg, var(--color-primary, #102f68) 0%, var(--color-accent, #155eef) 100%)' }}
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h1 className="text-[28px] font-bold sm:text-[32px]">Tech Blog & Career Articles</h1>
-          <p className="mt-2 max-w-2xl text-[14px] text-blue-100">
-            Tutorials, industry insights, and career roadmaps authored by our faculty.
-          </p>
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="relative mb-8 max-w-md">
-          <Search className="absolute left-3 top-3 h-4 w-4 text-[#155eef]" />
-          <input
-            type="text"
-            placeholder="Search articles..."
-            className="input-field pl-9"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+      <div className={styles.detailPage}>
+        <nav aria-label="Article navigation" className={styles.breadcrumb}>
+          <Link href="/blog" className={styles.backLink}><ArrowLeft size={17} aria-hidden="true" /> Back to articles</Link>
+        </nav>
 
         {loading ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {[1, 2, 3].map((i) => <div key={i} className="h-72 animate-pulse rounded-xl bg-slate-200" />)}
+          <div className={styles.articleSkeleton} aria-busy="true" aria-label="Loading article">
+            <span /><span /><div />
+          </div>
+        ) : !blog ? (
+          <div className={styles.emptyState} role={error ? 'alert' : undefined}>
+            <h1>{error ? 'Unable to load this article' : 'Article not found'}</h1>
+            {error && <button className={styles.action} type="button" onClick={() => setRetry(v => v + 1)}>Try again</button>}
+            <Link className={styles.readLink} href="/blog">Browse articles</Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {blogs.map((b) => (
-              <div key={b._id} className="card flex flex-col overflow-hidden hover:border-[#155eef]/40 hover:shadow-md">
-                {b.featuredImage && (
-                  <img src={resolveMediaUrl(b.featuredImage)} alt={b.title} className="h-48 w-full object-cover" />
-                )}
-                <div className="flex flex-1 flex-col p-5">
-                  <span className="text-[12px] font-bold uppercase text-[#155eef]">{b.category}</span>
-                  <h2 className="mt-1.5 text-[16px] font-bold text-[#102f68]">
-                    <Link href={`/blog/${b.slug}`} className="hover:text-[#155eef]">{b.title}</Link>
-                  </h2>
-                  <p className="mt-2 flex-1 text-[14px] text-slate-600">{b.excerpt}</p>
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[12px] text-slate-500">
-                    <span>By {b.authorName}</span>
-                    <Link href={`/blog/${b.slug}`} className="inline-flex items-center gap-1 text-[14px] font-semibold text-[#155eef] hover:underline">
-                      Read <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </div>
+          <article className={styles.article}>
+            <div className={styles.articleHeader}>
+              {blog.category && <span className={styles.category}>{blog.category}</span>}
+              <h1>{blog.title}</h1>
+              {(blog.authorName || date) && (
+                <div className={styles.articleMeta}>
+                  {blog.authorName && <span><User size={17} aria-hidden="true" />{blog.authorName}</span>}
+                  {date && <time dateTime={date.iso}><Calendar size={17} aria-hidden="true" />{date.label}</time>}
                 </div>
-              </div>
-            ))}
-          </div>
+              )}
+            </div>
+
+            <BlogMedia blog={blog} detail />
+
+            <div className={styles.articleBody}>
+              <div className={styles.articleText}>{blog.content}</div>
+              {!!blog.tags?.length && (
+                <div className={styles.tags} aria-label="Article topics">
+                  {blog.tags.map((tag, index) => <span key={`${tag}-${index}`}>#{tag}</span>)}
+                </div>
+              )}
+            </div>
+            <div className={styles.articleBottom}>
+              <Link href="/blog" className={styles.backLink}><ArrowLeft size={17} aria-hidden="true" /> Browse all articles</Link>
+            </div>
+          </article>
         )}
       </div>
     </PublicShell>

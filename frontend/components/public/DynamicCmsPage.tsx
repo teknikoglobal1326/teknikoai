@@ -5,15 +5,15 @@ import Link from 'next/link';
 import { PublicShell } from './PublicShell';
 import { apiRequest } from '@/services/api';
 import { PageContent } from '@/types';
-import { CmsPageHeading, CmsPageLayout } from './CmsPageLayout';
-import { VisualPageRenderer, isVisualDesign } from '@/components/page-builder/VisualRenderer';
+import { CmsPageHeading } from './CmsPageLayout';
+import { CmsPageContent } from './CmsPageView';
 
 export function DynamicCmsPage({
   slug,
   fallbackTitle,
   initialPage,
-  ctaHref = '/admission',
-  ctaLabel = 'Apply for Admission',
+  ctaHref,
+  ctaLabel,
 }: {
   slug: string;
   fallbackTitle: string;
@@ -57,7 +57,7 @@ export function DynamicCmsPage({
             )}
           </div>
         </>
-       ) : isVisualDesign(page.visualDesign) && !page.visualDesign.legacyAppearance ? <VisualPageRenderer design={page.visualDesign} /> : <CmsPageLayout page={page} ctaHref={ctaHref} ctaLabel={ctaLabel} />}
+       ) : <CmsPageContent page={page} ctaHref={ctaHref} ctaLabel={ctaLabel} />}
     </PublicShell>
   );
 }

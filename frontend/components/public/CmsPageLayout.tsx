@@ -9,6 +9,17 @@ import { CmsImage } from '@/components/CmsImage';
 import styles from './CmsPageLayout.module.css';
 import {legacyText,remapTypography,moveSectionKey} from '@/components/page-builder/textTypography';
 
+// Global glass styles use !important for defaults. Explicit CMS choices must
+// take precedence in both the public page and its authoring preview.
+function cmsStyle(style: React.CSSProperties): React.CSSProperties {
+  return {
+    ...style,
+    ...(style.color ? {'--cms-custom-color': style.color} : {}),
+    ...(style.backgroundColor ? {'--cms-custom-background': style.backgroundColor} : {}),
+    ...(style.borderColor ? {'--cms-custom-border': style.borderColor} : {}),
+  } as React.CSSProperties;
+}
+
 export type CmsPageDraft = Omit<PageContent, '_id'>;
 type Section = PageContent['sections'][number];
 type Card = NonNullable<Section['items']>[number];
@@ -105,8 +116,8 @@ export function CmsPageHeading({ title, subtitle, appearance, design }: { title:
   return (
     <section data-cms-page className="py-12 text-white" style={{ background: `linear-gradient(120deg, ${appearance?.bannerStart||'var(--color-primary, #102f68)'} 0%, ${appearance?.bannerEnd||'var(--color-accent, #155eef)'} 100%)` }}>
       <div className={`mx-auto max-w-7xl ${styles.gutters}`}>
-        <h1 className="break-words font-bold leading-tight" style={legacyText(design,'title',appearance?.bannerTitle)}>{title}</h1>
-        {subtitle && <p className="mt-2 max-w-3xl break-words text-[14px] text-blue-100" style={legacyText(design,'subtitle',appearance?.bannerSubtitle)}>{subtitle}</p>}
+        <h1 data-cms-field="title" className="break-words font-bold leading-tight" style={cmsStyle(legacyText(design,'title',appearance?.bannerTitle))}>{title}</h1>
+        {subtitle && <p data-cms-field="subtitle" className="mt-2 max-w-3xl break-words text-[14px] text-blue-100" style={cmsStyle(legacyText(design,'subtitle',appearance?.bannerSubtitle))}>{subtitle}</p>}
       </div>
     </section>
   );
@@ -114,16 +125,16 @@ export function CmsPageHeading({ title, subtitle, appearance, design }: { title:
 
 function CmsCard({ item, appearance, design, field }: { item: Card; appearance?:LegacyAppearance; design?:VisualDesign|null; field:string }) {
   return (
-    <div className="card flex flex-1 min-w-0 flex-col overflow-hidden hover:border-[#155eef]/40" style={{backgroundColor:appearance?.cardBackground,borderColor:appearance?.cardBorder}}>
-      {item.image && <CmsImage url={item.image} alt={item.title || 'Card image'} kind="card" />}
+    <div data-cms-field={`${field}.title`} className="card flex flex-1 min-w-0 flex-col overflow-hidden hover:border-[#155eef]/40" style={cmsStyle({backgroundColor:appearance?.cardBackground,borderColor:appearance?.cardBorder})}>
+      {item.image && <div data-cms-field={`${field}.image`}><CmsImage url={item.image} alt={item.title || 'Card image'} kind="card" /></div>}
       <div className="flex flex-1 flex-col p-5">
-        {item.tag && <span className="inline-block self-start break-words rounded bg-[#eef4ff] px-2.5 py-0.5 text-[12px] font-semibold text-[#155eef]" style={{backgroundColor:appearance?.tagBackground,...legacyText(design,`${field}.tag`,appearance?.accent)}}>{item.tag}</span>}
-        <h3 className="card-heading mt-2 flex items-start gap-2 break-words font-bold text-[#102f68]" style={legacyText(design,`${field}.title`,appearance?.cardTitle)}>
-          {!item.image && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#155eef]" style={{color:appearance?.accent}} />}
+        {item.tag && <span data-cms-field={`${field}.tag`} className="inline-block self-start break-words rounded bg-[#eef4ff] px-2.5 py-0.5 text-[12px] font-semibold text-[#155eef]" style={cmsStyle({backgroundColor:appearance?.tagBackground,...legacyText(design,`${field}.tag`,appearance?.accent)})}>{item.tag}</span>}
+        <h3 data-cms-field={`${field}.title`} className="card-heading mt-2 flex items-start gap-2 break-words font-bold text-[#102f68]" style={cmsStyle(legacyText(design,`${field}.title`,appearance?.cardTitle))}>
+          {!item.image && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#155eef]" style={cmsStyle({color:appearance?.accent})} />}
           <span className="min-w-0 flex-1">{item.title}</span>
         </h3>
-        <p className="mt-2 flex-1 whitespace-pre-line break-words text-[14px] text-slate-600" style={legacyText(design,`${field}.description`,appearance?.cardText)}>{item.description}</p>
-        {item.meta && <p className="mt-3 break-words text-[12px] font-medium text-[#155eef]" style={legacyText(design,`${field}.meta`,appearance?.accent)}>{item.meta}</p>}
+        <p data-cms-field={`${field}.description`} className="mt-2 flex-1 whitespace-pre-line break-words text-[14px] text-slate-600" style={cmsStyle(legacyText(design,`${field}.description`,appearance?.cardText))}>{item.description}</p>
+        {item.meta && <p data-cms-field={`${field}.meta`} className="mt-3 break-words text-[12px] font-medium text-[#155eef]" style={cmsStyle(legacyText(design,`${field}.meta`,appearance?.accent))}>{item.meta}</p>}
       </div>
     </div>
   );
@@ -209,7 +220,7 @@ export function CmsPageBody({ page, editor, gridColumns = 1, ctaHref = '/admissi
           if (block.kind !== 'section') return <div key={block.kind} className={border(source)} {...dropProps(source)}>
             {controls(source, all.length, block.kind === 'hero' ? 'Banner image' : 'Main text')}
             <div className={editor ? 'p-3' : ''}>
-              {block.kind === 'hero' ? <CmsImage url={block.image} alt={page.title || 'Hero image'} kind="hero" /> : <div className="card p-6 sm:p-8" style={{backgroundColor:appearance?.mainBackground}}><div className="whitespace-pre-line break-words text-[14px] leading-relaxed text-slate-700" style={legacyText(design,'main',appearance?.body)}>{block.body}</div></div>}
+              {block.kind === 'hero' ? <div data-cms-field="hero"><CmsImage url={block.image} alt={page.title || 'Hero image'} kind="hero" /></div> : <div className="card p-6 sm:p-8" style={cmsStyle({backgroundColor:appearance?.mainBackground})}><div data-cms-field="main" className="whitespace-pre-line break-words text-[14px] leading-relaxed text-slate-700" style={cmsStyle(legacyText(design,'main',appearance?.body))}>{block.body}</div></div>}
             </div>
           </div>;
           const { section: sec, index: idx } = block;
@@ -217,10 +228,10 @@ export function CmsPageBody({ page, editor, gridColumns = 1, ctaHref = '/admissi
           const label = sec.heading || (sec.image && !sec.body && !sec.items?.length ? 'Image' : sec.body && !sec.items?.length ? 'Text' : sec.items?.length ? 'Cards' : 'Section');
           return <div key={`section-${idx}`} className={border(source)} {...dropProps(source)}>
             {controls(source, all.length, `${blockIndex + 1}. ${label}`, partCount > 1 ? idx : undefined)}
-            <div className={`space-y-4 ${editor ? 'p-3' : ''}`} style={{backgroundColor:appearance?.sectionBackground}}>
-              {sec.heading && <h2 className="break-words font-bold text-[#102f68]" style={legacyText(design,`section.${idx}.heading`,appearance?.heading)}>{sec.heading}</h2>}
-              {sec.body && <p className="whitespace-pre-line break-words text-[14px] text-slate-600" style={legacyText(design,`section.${idx}.body`,appearance?.body)}>{sec.body}</p>}
-              {sec.image && <CmsImage url={sec.image} alt={sec.heading || page.title || 'Section image'} kind="section" />}
+            <div className={`space-y-4 ${editor ? 'p-3' : ''}`} style={cmsStyle({backgroundColor:appearance?.sectionBackground})}>
+              {sec.heading && <h2 data-cms-field={`section.${idx}.heading`} className="break-words font-bold text-[#102f68]" style={cmsStyle(legacyText(design,`section.${idx}.heading`,appearance?.heading))}>{sec.heading}</h2>}
+              {sec.body && <p data-cms-field={`section.${idx}.body`} className="whitespace-pre-line break-words text-[14px] text-slate-600" style={cmsStyle(legacyText(design,`section.${idx}.body`,appearance?.body))}>{sec.body}</p>}
+              {sec.image && <div data-cms-field={`section.${idx}.image`}><CmsImage url={sec.image} alt={sec.heading || page.title || 'Section image'} kind="section" /></div>}
               {!!sec.items?.length && <>
                 {editor && <div className={styles.gridInfo}>
                   <span>{gridColumns} {gridColumns === 1 ? 'column' : 'columns'} · {Math.ceil(sec.items.length / gridColumns)} {sec.items.length <= gridColumns ? 'row' : 'rows'} · Drag cards to swap cells</span>
@@ -240,10 +251,10 @@ export function CmsPageBody({ page, editor, gridColumns = 1, ctaHref = '/admissi
             </div>
           </div>;
         })}
-        <div className={`card flex flex-col items-start justify-between gap-4 border-[#155eef]/20 bg-[#eef4ff]/60 p-6 ${styles.cta}`} style={{backgroundColor:appearance?.ctaBackground}}>
-          <div><h3 className="font-bold text-[#102f68]" style={legacyText(design,'ctaHeading',appearance?.ctaHeading)}>Have questions or ready to enroll?</h3><p className="text-[14px] text-slate-600" style={legacyText(design,'ctaText',appearance?.ctaText)}>Connect with our team or submit your online admission form.</p></div>
+        <div className={`card flex flex-col items-start justify-between gap-4 border-[#155eef]/20 bg-[#eef4ff]/60 p-6 ${styles.cta}`} style={cmsStyle({backgroundColor:appearance?.ctaBackground})}>
+          <div><h3 className="font-bold text-[#102f68]" style={cmsStyle(legacyText(design,'ctaHeading',appearance?.ctaHeading))}>Have questions or ready to enroll?</h3><p className="text-[14px] text-slate-600" style={cmsStyle(legacyText(design,'ctaText',appearance?.ctaText))}>Connect with our team or submit your online admission form.</p></div>
           <div className="flex flex-wrap gap-3">
-            {editor ? <><span className="btn-outline" style={{borderColor:appearance?.accent,...legacyText(design,'contactButton',appearance?.accent)}}>Contact Us</span><span className="btn-primary" style={{backgroundColor:appearance?.buttonBackground,...legacyText(design,'applyButton',appearance?.buttonText)}}>{ctaLabel} <ArrowRight className="h-4 w-4" /></span></> : <><Link href="/contact" className="btn-outline" style={{borderColor:appearance?.accent,...legacyText(design,'contactButton',appearance?.accent)}}>Contact Us</Link><Link href={ctaHref} className="btn-primary" style={{backgroundColor:appearance?.buttonBackground,...legacyText(design,'applyButton',appearance?.buttonText)}}>{ctaLabel} <ArrowRight className="h-4 w-4" /></Link></>}
+            {editor ? <><span className="btn-outline" style={cmsStyle({borderColor:appearance?.accent,...legacyText(design,'contactButton',appearance?.accent)})}>Contact Us</span><span className="btn-primary" style={cmsStyle({backgroundColor:appearance?.buttonBackground,...legacyText(design,'applyButton',appearance?.buttonText)})}>{ctaLabel} <ArrowRight className="h-4 w-4" /></span></> : <><Link href="/contact" className="btn-outline" style={cmsStyle({borderColor:appearance?.accent,...legacyText(design,'contactButton',appearance?.accent)})}>Contact Us</Link><Link href={ctaHref} className="btn-primary" style={cmsStyle({backgroundColor:appearance?.buttonBackground,...legacyText(design,'applyButton',appearance?.buttonText)})}>{ctaLabel} <ArrowRight className="h-4 w-4" /></Link></>}
           </div>
         </div>
       </div>
@@ -269,5 +280,5 @@ export function CmsPageLayout({ page, editor, ctaHref, ctaLabel }: { page: CmsPa
     observer.observe(node);
     return () => observer.disconnect();
   }, [editing]);
-  return <div ref={viewport} className={`${styles.viewport} min-w-0 bg-white`} style={{backgroundColor:page.visualDesign?.legacyAppearance?.pageBackground}}><CmsPageHeading title={page.title || 'Untitled page'} subtitle={page.subtitle} appearance={page.visualDesign?.legacyAppearance} design={page.visualDesign} /><CmsPageBody page={page} editor={editor} gridColumns={gridColumns} ctaHref={ctaHref} ctaLabel={ctaLabel} /></div>;
+  return <div ref={viewport} className={`${styles.viewport} min-w-0 bg-white`} style={cmsStyle({backgroundColor:page.visualDesign?.legacyAppearance?.pageBackground})}><CmsPageHeading title={page.title || 'Untitled page'} subtitle={page.subtitle} appearance={page.visualDesign?.legacyAppearance} design={page.visualDesign} /><CmsPageBody page={page} editor={editor} gridColumns={gridColumns} ctaHref={ctaHref} ctaLabel={ctaLabel} /></div>;
 }

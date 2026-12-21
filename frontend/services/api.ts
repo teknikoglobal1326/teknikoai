@@ -1,7 +1,8 @@
 import { ApiResponse } from '@/types';
 
-// Always use the deployed backend; never fall back to a local API.
-export const BACKEND_ORIGIN = 'https://konnect.teknikoai.com';
+// Deployed by default; opt in to local development with NEXT_PUBLIC_TEKNIKO_LOCAL_BACKEND=true.
+export const BACKEND_ORIGIN = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_TEKNIKO_LOCAL_BACKEND === 'true'
+  ? 'http://127.0.0.1:5000' : 'https://konnect.teknikoai.com';
 // Browser calls are same-origin. Server-side SEO and sitemap calls need an absolute URL.
 export const API_URL = typeof window === 'undefined'
   ? `${BACKEND_ORIGIN}/api`

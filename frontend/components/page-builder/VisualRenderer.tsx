@@ -28,6 +28,6 @@ export function ElementContent({element:e,device,editing=false}:{element:DesignE
 }
 export function VisualPageRenderer({design}:{design:VisualDesign}){
  const {ref,width}=useAvailableWidth();const d:Device=width<600?'mobile':width<1024?'tablet':'desktop';const base=WIDTHS[d];const scale=width?Math.min(width/base,1):1;const height=pageHeight(design,d);const fill=getPageFill(design,d);
- return <div ref={ref} className={styles.publicWrap} style={{backgroundColor:fill.color}}><div style={{width:base*scale,height:height*scale,position:'relative',margin:'0 auto',maxWidth:'100%'}}><div className={styles.artboard} style={{width:base,height,...fillCss(fill.color,fill.fill,resolveMediaUrl),transform:`scale(${scale})`}}>{design.elements.map(e=>{const r=e.layouts[d];return r.hidden?null:<div key={e.id} className={styles.publicElement} style={{left:r.x,top:r.y,width:r.w,height:r.h}}><ElementContent element={e} device={d}/></div>;})}</div></div></div>;
+ return <div ref={ref} className={styles.publicWrap} style={{backgroundColor:fill.color}}><div style={{width:base*scale,height:height*scale,position:'relative',margin:'0 auto',maxWidth:'100%'}}><div className={styles.artboard} style={{width:base,height,...fillCss(fill.color,fill.fill,resolveMediaUrl),transform:`scale(${scale})`}}>{design.elements.map(e=>{const r=e.layouts[d];return r.hidden?null:<div key={e.id} data-visual-id={e.id} className={styles.publicElement} style={{left:r.x,top:r.y,width:r.w,height:r.h}}><ElementContent element={e} device={d}/></div>;})}</div></div></div>;
 }
 export {isVisualDesign};

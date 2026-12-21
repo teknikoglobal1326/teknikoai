@@ -38,6 +38,7 @@ import { useSettings } from '@/context/SettingsContext';
 
 const ADMIN_LINKS = [
   { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+  { label: 'Chatbot Management', href: '/admin/dashboard/chatbot', icon: MessageSquareQuote },
   { label: 'Website Management', href: '/admin/dashboard/website', icon: Globe },
   { label: 'Homepage Management', href: '/admin/dashboard/homepage', icon: LayoutTemplate },
   { label: 'Course Management', href: '/admin/dashboard/courses', icon: BookOpen },
@@ -138,7 +139,7 @@ export function AdminShell({
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-2.5 py-3">
-          {ADMIN_LINKS.map((item) => {
+          {ADMIN_LINKS.filter(item => item.href!=='/admin/dashboard/chatbot' || ['Super Admin','Admin','Manager'].includes(user.role)).map((item) => {
             const Icon = item.icon;
             const active = pathname?.replace(/^\/india(?=\/|$)/, '/admin') === item.href;
             return (

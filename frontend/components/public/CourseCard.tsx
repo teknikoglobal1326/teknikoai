@@ -1,14 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { Clock, Monitor, ArrowRight, Award } from 'lucide-react';
-import { Course, CourseCategory } from '@/types';
+import { Course } from '@/types';
 import { resolveMediaUrl } from '@/services/api';
 
 export function CourseCard({ course }: { course: Course }) {
-  const categoryName =
-    typeof course.category === 'object' && course.category
-      ? (course.category as CourseCategory).name
-      : 'Course';
   const effectiveFee = course.discountedFees > 0 ? course.discountedFees : course.fees;
   const hasDiscount = course.discountedFees > 0 && course.discountedFees < course.fees;
 
@@ -29,9 +25,6 @@ export function CourseCard({ course }: { course: Course }) {
             <Award className="h-12 w-12 text-blue-200" />
           </div>
         )}
-        <span className="absolute left-3 top-3 rounded-full bg-[#102f68]/90 px-2.5 py-1 text-[12px] font-semibold text-white">
-          {categoryName}
-        </span>
         {course.isFeatured && (
           <span className="absolute right-3 top-3 rounded-full bg-[#155eef] px-2.5 py-1 text-[12px] font-semibold text-white shadow-sm">
             Popular

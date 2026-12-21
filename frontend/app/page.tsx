@@ -14,7 +14,6 @@ import {
   ChevronDown,
   Code2,
   MapPin,
-  MonitorPlay,
   Play,
   Quote,
   Send,
@@ -38,12 +37,6 @@ const HERO_CONFIG = {
   primaryCtaUrl: '/courses',
   secondaryCtaText: 'Book Free Demo',
   secondaryCtaUrl: '/admission',
-  features: [
-    { icon: MonitorPlay, label: 'Live\nClasses' },
-    { icon: Calendar, label: 'Hands-on\nProjects' },
-    { icon: Award, label: 'Get Certified' },
-    { icon: Briefcase, label: '100% Placement\nAssistance' },
-  ],
 };
 interface BootstrapData {
   settings: WebsiteSettings;
@@ -157,9 +150,6 @@ export default function HomePage() {
             {banners.length > 1 && <div className="glass-dots">{banners.map((b, idx) => <button key={b._id} type="button" aria-label={`Banner ${idx + 1}`} aria-pressed={idx === activeBannerIdx} onClick={() => setActiveBannerIdx(idx)} />)}</div>}
           </div>
 
-        </div>
-        <div className="glass-feature-strip">
-          {HERO_CONFIG.features.map(({icon: Icon, label}) => <div key={label}><Icon size={22}/><span>{label.replace(/\n/g, ' ')}</span></div>)}
         </div>
       </section>
     );

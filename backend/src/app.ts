@@ -29,6 +29,7 @@ import {
 } from './routes/cms.routes';
 import { dashboardRouter, userRouter } from './routes/admin.routes';
 import uploadRoutes from './routes/upload.routes';
+import chatbotRoutes from './chatbot/routes';
 
 const app = express();
 
@@ -104,6 +105,7 @@ app.use('/api/newsletter', newsletterRouter);
 app.use('/api/notifications', notificationRouter);
 app.use('/api/dashboard', dashboardRouter);
 app.use('/api/uploads', uploadRoutes);
+app.use('/api/chatbot', chatbotRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
