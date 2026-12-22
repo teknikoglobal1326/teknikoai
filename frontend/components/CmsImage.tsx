@@ -27,6 +27,9 @@ function ImageFrame({ src, alt, kind, layout }: { src: string; alt: string; kind
   const auto = height === 'auto';
   const frameStyle: React.CSSProperties | undefined = custom ? {
     width: `${custom.width}${custom.unit}`, maxWidth: '100%',
+    ...(custom.radius !== undefined ? { borderRadius: custom.radius } : {}),
+    ...(custom.borderWidth !== undefined ? { borderWidth: custom.borderWidth, borderStyle: custom.borderStyle || 'solid', borderColor: custom.borderColor || '#67e8f9', boxSizing: 'border-box' } : {}),
+    ...(custom.shadow !== undefined ? { boxShadow: custom.shadow === 'glow' ? '0 0 20px rgba(34,211,238,.45)' : custom.shadow === 'soft' ? '0 8px 24px rgba(0,0,0,.25)' : 'none' } : {}),
     marginLeft: custom.align === 'left' ? 0 : 'auto', marginRight: custom.align === 'right' ? 0 : 'auto',
     ...(fixed || auto ? { aspectRatio: 'auto', height: fixed ? height : 'auto' } : {}),
   } : kind === 'hero' ? {width:'100%',maxWidth:760,margin:'0 auto'} : undefined;
@@ -61,5 +64,5 @@ export function CmsImage({ url, alt, kind, layout }: { url?: string; alt: string
   if (!src) return null;
   const extra = validImageStyle(layout) ? (layout.gallery || []).map(u=>resolveMediaUrl(u)).filter(Boolean) : [];
   if (!extra.length) return <ImageFrame key={src} src={src} alt={alt} kind={kind} layout={layout} />;
-  return <div style={{display:'flex',flexDirection:layout?.direction==='vertical'?'column':'row',flexWrap:'wrap',gap:16,alignItems:'flex-start',justifyContent:layout?.align==='left'?'flex-start':layout?.align==='right'?'flex-end':'center'}}>{[src,...extra].map((url,i)=><div key={`${url}-${i}`} style={{minWidth:0,flex:layout?.direction==='vertical'?'0 0 auto':'1 1 240px',width:layout?.direction==='vertical'?'100%':undefined}}><ImageFrame src={url!} alt={`${alt} ${i+1}`} kind={kind} layout={layout}/></div>)}</div>;
+  return <div style={{display:'flex',flexDirection:layout?.direction==='vertical'?'column':'row',flexWrap:'wrap',gap:layout?.gap??16,alignItems:'flex-start',justifyContent:layout?.align==='left'?'flex-start':layout?.align==='right'?'flex-end':'center'}}>{[src,...extra].map((url,i)=><div key={`${url}-${i}`} style={{minWidth:0,flex:layout?.direction==='vertical'?'0 0 auto':'1 1 240px',width:layout?.direction==='vertical'?'100%':undefined}}><ImageFrame src={url!} alt={`${alt} ${i+1}`} kind={kind} layout={layout}/></div>)}</div>;
 }
