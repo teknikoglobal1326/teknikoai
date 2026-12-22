@@ -1,16 +1,42 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Award, CheckCircle2, Clock, GraduationCap, Monitor, ShieldCheck } from 'lucide-react';
 import { PublicShell } from '@/components/public/PublicShell';
 import { QuickEnquiryForm } from '@/components/public/QuickEnquiryForm';
 import { apiRequest, resolveMediaUrl } from '@/services/api';
 import { Course, CourseCategory } from '@/types';
+import styles from './CourseDetail.module.css';
 
 export default function CourseDetailPage({ params }: { params: { slug: string } }) {
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
+  const layoutRef = useRef<HTMLDivElement>(null);
+
+  // Match the real navbar height, including the top contact strip.
+  useEffect(() => {
+    const layout = layoutRef.current;
+    const header = layout?.closest('main')?.parentElement?.querySelector('header');
+    if (!layout || !header) return;
+
+    const updateOffset = () => {
+      const stickyTop = Number.parseFloat(window.getComputedStyle(header).top) || 0;
+      const offset = Math.ceil(header.getBoundingClientRect().height + Math.max(stickyTop, 0) + 16);
+      layout.style.setProperty('--course-sidebar-top', `${offset}px`);
+    };
+
+    updateOffset();
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(updateOffset)
+      : null;
+    observer?.observe(header);
+    window.addEventListener('resize', updateOffset);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateOffset);
+    };
+  }, [course?._id, loading]);
 
   useEffect(() => {
     apiRequest<Course>(`/courses/${params.slug}`, { skipAuth: true })
@@ -49,25 +75,23 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
 
   return (
     <PublicShell>
-      <section
-        className="py-12 text-white"
-        style={{ background: 'linear-gradient(120deg, var(--color-primary, #102f68) 0%, var(--color-accent, #155eef) 100%)' }}
-      >
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-8">
-            <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-[12px] font-bold text-blue-100">
-              {categoryName}
-            </span>
-            <h1 className="mt-3 text-[28px] font-bold leading-tight sm:text-[32px]">{course.name}</h1>
-            <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-blue-100">{course.shortDescription}</p>
-            <div className="mt-6 flex flex-wrap gap-5 text-[14px] text-blue-100">
-              <span className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-[#93b6ff]" /> {course.duration}</span>
-              <span className="flex items-center gap-1.5"><Monitor className="h-4 w-4 text-[#93b6ff]" /> {course.mode}</span>
-              <span className="flex items-center gap-1.5"><GraduationCap className="h-4 w-4 text-[#93b6ff]" /> {course.level}</span>
-            </div>
+      <div ref={layoutRef} className={`${styles.layout} mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12`}>
+        <section className={`${styles.heading} min-w-0 text-white`}>
+          <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-[12px] font-bold text-blue-100">
+            {categoryName}
+          </span>
+          <h1 className="mt-3 text-[28px] font-bold leading-tight sm:text-[32px]">{course.name}</h1>
+          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-blue-100">{course.shortDescription}</p>
+          <div className="mt-6 flex flex-wrap gap-5 text-[14px] text-blue-100">
+            <span className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-[#93b6ff]" /> {course.duration}</span>
+            <span className="flex items-center gap-1.5"><Monitor className="h-4 w-4 text-[#93b6ff]" /> {course.mode}</span>
+            <span className="flex items-center gap-1.5"><GraduationCap className="h-4 w-4 text-[#93b6ff]" /> {course.level}</span>
           </div>
-          <div className="lg:col-span-4">
-            <div className="rounded-xl border border-[#dce8ff] bg-white p-6 text-slate-900 shadow-xl">
+        </section>
+
+        <aside className={styles.sidebar} aria-label="Course admission and counseling">
+          <div className={`${styles.stickyCard} card p-5 sm:p-6`}>
+            <div className="min-w-0">
               <div className="text-[12px] font-bold uppercase text-[#155eef]">Course Program Fee</div>
               <div className="mt-1 flex items-baseline gap-2.5">
                 <span className="text-[28px] font-extrabold text-[#102f68]">₹{effectiveFee.toLocaleString('en-IN')}</span>
@@ -80,14 +104,17 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
                 Apply for Admission <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
-          </div>
-        </div>
-      </section>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <div className="space-y-8 lg:col-span-8">
+            <div className={styles.counseling}>
+              <h2 className="mb-3 text-[18px] font-bold text-[#102f68]">Enquire About This Course</h2>
+              <QuickEnquiryForm key={course._id} defaultCourseId={course._id} source={`Course: ${course.name}`} />
+            </div>
+          </div>
+        </aside>
+
+        <div className={`${styles.content} min-w-0 space-y-8`}>
           {course.thumbnail && (
-            <img src={resolveMediaUrl(course.thumbnail)} alt={course.name} className="h-72 w-full rounded-2xl object-cover shadow-sm" />
+            <img src={resolveMediaUrl(course.thumbnail)} alt={course.name} className="block h-auto max-h-[420px] w-full rounded-2xl object-contain object-center shadow-sm" />
           )}
 
           <div className="card p-6">
@@ -147,9 +174,7 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
               <p className="mt-2 text-[14px] text-slate-600">{course.certificationInfo}</p>
             </div>
           </div>
-        </div>
 
-        <div className="space-y-6 lg:col-span-4">
           {course.trainer && typeof course.trainer === 'object' && (
             <div className="card p-6">
               <h3 className="text-[16px] font-bold uppercase tracking-wider text-[#102f68]">Lead Trainer</h3>
@@ -168,11 +193,6 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
               <p className="mt-3 text-[14px] leading-relaxed text-slate-600">{course.trainer.bio}</p>
             </div>
           )}
-
-          <div className="card border-[#dce8ff] p-6">
-            <h3 className="mb-3 text-[18px] font-bold text-[#102f68]">Enquire About This Course</h3>
-            <QuickEnquiryForm defaultCourseId={course._id} source={`Course: ${course.name}`} />
-          </div>
         </div>
       </div>
     </PublicShell>
