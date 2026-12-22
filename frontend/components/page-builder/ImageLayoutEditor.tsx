@@ -4,7 +4,7 @@ import type { LegacyImageStyle } from '@/types/visualDesign';
 
 const defaults: LegacyImageStyle = { width: 100, unit: '%', height: 'default', align: 'center', fit: 'default', position: 'center' };
 
-export default function ImageLayoutEditor({ value, onChange, disabled }: { value?: LegacyImageStyle; onChange: (next: LegacyImageStyle | null) => void; disabled: boolean }) {
+export default function ImageLayoutEditor({ value, onChange, disabled, onGalleryUpload }: { value?: LegacyImageStyle; onChange: (next: LegacyImageStyle | null) => void; disabled: boolean; onGalleryUpload?: (file: File, apply: (url:string)=>void)=>void }) {
   const style = value || defaults;
   const patch = (next: Partial<LegacyImageStyle>) => onChange({ ...style, ...next });
   const number = (raw: string, min: number, max: number) => Math.max(min, Math.min(max, Number(raw) || min));
@@ -47,7 +47,7 @@ export default function ImageLayoutEditor({ value, onChange, disabled }: { value
           </select>
         </label>
       </div>
-      <p className="text-[12px] text-slate-500">Width fits smaller screens automatically. Use Arrange content to move the image above or below other blocks.</p>
+      <div className="space-y-2 border-t pt-3"><strong>Multiple images</strong><label className="block">Arrangement<select className="input-field" value={style.direction||'horizontal'} onChange={e=>patch({direction:e.target.value as 'horizontal'|'vertical'})}><option value="horizontal">Horizontal (side by side)</option><option value="vertical">Vertical (stacked)</option></select></label>{(style.gallery||[]).map((url,i)=><div key={i} className="flex gap-2"><input aria-label={`Image ${i+2} URL`} className="input-field" value={url} onChange={e=>patch({gallery:(style.gallery||[]).map((u,j)=>j===i?e.target.value:u)})}/><button type="button" onClick={()=>patch({gallery:(style.gallery||[]).filter((_,j)=>j!==i)})}>Remove</button></div>)}{(style.gallery||[]).length<12&&<><button type="button" className="btn-outline" onClick={()=>{const url=window.prompt('Enter image URL');if(url?.trim())patch({gallery:[...(style.gallery||[]),url.trim()]});}}>+ Add image URL</button>{onGalleryUpload&&<label className="block">Upload another image<input type="file" accept="image/*" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';if(f)onGalleryUpload(f,url=>patch({gallery:[...(style.gallery||[]),url]}));}}/></label>}</>}</div><p className="text-[12px] text-slate-500">Width fits smaller screens automatically. Use Arrange content to move the image above or below other blocks.</p>
     </fieldset>
   );
 }
