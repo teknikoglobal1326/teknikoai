@@ -29,10 +29,11 @@ const IMAGE_GUIDANCE: Record<CmsImageKind, string> = {
   card: 'Recommended 800 × 450 px. Cards use a consistent 16:9 image area.',
 };
 
-function ImageEditor({ label, value, alt, kind, busy, disabled, error, onChange, onUpload, previewField, layout, onLayout }: {
+function ImageEditor({ label, value, alt, kind, busy, disabled, error, onChange, onUpload, previewField, layout, onLayout, onGalleryUpload }: {
   label: string;
   previewField?: string;
   layout?: LegacyImageStyle;
+  onGalleryUpload?: (file: File, apply:(url:string)=>void)=>void;
   onLayout?: (next: LegacyImageStyle | null) => void;
   value?: string;
   alt: string;
@@ -73,7 +74,7 @@ function ImageEditor({ label, value, alt, kind, busy, disabled, error, onChange,
         </button>
         {value && <button type="button" className="btn-outline text-red-600 disabled:opacity-50" disabled={disabled} onClick={() => onChange('')}><Trash2 className="h-4 w-4" /> Remove image</button>}
       </div>
-      {value?.trim() && onLayout && <ImageLayoutEditor value={layout} onChange={onLayout} disabled={disabled}/>}
+      {value?.trim() && onLayout && <ImageLayoutEditor value={layout} onChange={onLayout} disabled={disabled} onGalleryUpload={onGalleryUpload}/>}
       <p className="text-[12px] text-slate-500">JPG, PNG, WebP, GIF or SVG · maximum 15 MB. Changes to the page are applied when saved.</p>
       {error && <p role="alert" className="text-[12px] text-red-700">{error}</p>}
       {busy && <p role="status" className="text-[12px] font-medium text-[#155eef]">Uploading image to the server…</p>}
@@ -241,7 +242,7 @@ export default function AdminWebsiteManagementPage() {
     if(next===null)delete legacyImages[key];else legacyImages[key]=next;
     return {...old,visualDesign:{...design,legacyImages}};
   });
-  const imageLayoutProps = (key:string) => (!pageForm.visualDesign||pageForm.visualDesign.legacyAppearance) ? {layout:pageForm.visualDesign?.legacyImages?.[key],onLayout:(next:LegacyImageStyle|null)=>editImageLayout(key,next)} : {};
+  const imageLayoutProps = (key:string) => (!pageForm.visualDesign||pageForm.visualDesign.legacyAppearance) ? {layout:pageForm.visualDesign?.legacyImages?.[key],onLayout:(next:LegacyImageStyle|null)=>editImageLayout(key,next),onGalleryUpload:(file:File,apply:(url:string)=>void)=>void upload(key,file,apply)} : {};
   const textEditor = (key:string,label:string,size:number,weight:number,colorKey:keyof typeof LEGACY_COLORS,defaultColor?:string) => (!pageForm.visualDesign||pageForm.visualDesign.legacyAppearance) ? <TextTypographyEditor label={label} value={pageForm.visualDesign?.legacyTypography?.[key]} defaults={{font:'Roboto',size,weight,color:pageForm.visualDesign?.legacyAppearance?.[colorKey]??defaultColor??LEGACY_COLORS[colorKey]}} onChange={patch=>editTextStyle(key,patch)} onReset={()=>editTextStyle(key,null)}/> : null;
   const removeSection = (index:number) => setPageForm(old=>remapTypography({...old,sections:old.sections.filter((_,i)=>i!==index)},key=>moveSectionKey(key,(i,rest)=>i===index?null:`section.${i>index?i-1:i}.${rest}`)));
   const removeCard = (section:number,index:number) => setPageForm(old=>remapTypography({...old,sections:old.sections.map((sec,i)=>i===section?{...sec,items:(sec.items||[]).filter((_,j)=>j!==index)}:sec)},key=>moveCardKey(key,section,i=>i===index?null:i>index?i-1:i)));

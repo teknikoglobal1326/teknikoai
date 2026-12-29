@@ -1,0 +1,82 @@
+/* Course detail only: avoid creating a scroll container around the sticky sidebar. */
+:global(.glass-home):has(.layout),
+:global(.glass-home) > main:has(.layout) {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.layout {
+  --course-sidebar-top: 116px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "heading"
+    "sidebar"
+    "content";
+  gap: 2rem;
+  align-items: start;
+}
+
+.heading {
+  grid-area: heading;
+  padding-bottom: 0.5rem;
+}
+
+.content {
+  grid-area: content;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.stickyCard {
+  min-width: 0;
+}
+
+.counseling {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+/* Adapt columns to the sidebar width rather than the whole viewport. */
+.counseling form > :global(.grid) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+
+.counseling input[type="email"] {
+  grid-column: 1 / -1;
+}
+
+.counseling input,
+.counseling textarea {
+  min-width: 0;
+}
+
+.counseling textarea {
+  resize: vertical;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 2.1fr) minmax(300px, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "heading sidebar"
+      "content sidebar";
+  }
+
+  .stickyCard {
+    position: sticky;
+    top: var(--course-sidebar-top);
+    /* Allow the form to scroll within the card on shorter desktop viewports. */
+    max-height: calc(100vh - var(--course-sidebar-top) - 16px);
+    max-height: calc(100dvh - var(--course-sidebar-top) - 16px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scroll-padding: 1rem;
+  }
+}

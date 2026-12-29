@@ -1,32 +1,14 @@
 import { ApiResponse } from '@/types';
 
-// Deployed by default; opt in to local development with NEXT_PUBLIC_TEKNIKO_LOCAL_BACKEND=true.
-export const BACKEND_ORIGIN = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_TEKNIKO_LOCAL_BACKEND === 'true'
-  ? 'http://127.0.0.1:5000' : 'https://konnect.teknikoai.com';
-// Browser calls are same-origin. Server-side SEO and sitemap calls need an absolute URL.
-export const API_URL = typeof window === 'undefined'
-  ? `${BACKEND_ORIGIN}/api`
-  : '/backend-api';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+export const BACKEND_ORIGIN = process.env.NEXT_PUBLIC_BACKEND_ORIGIN || 'http://localhost:5000';
 
 export function resolveMediaUrl(url?: string): string {
-  const value = url?.trim();
-  if (!value) return '';
-  if (/^(data:|blob:)/i.test(value)) return value;
-  if (value.startsWith('/backend-api/')) return value;
-  try {
-    const parsed = new URL(value, BACKEND_ORIGIN + '/');
-    const local = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'].includes(parsed.hostname);
-    const live = parsed.hostname === new URL(BACKEND_ORIGIN).hostname;
-    if ((local || live) && /^\/(?:api\/)?uploads\//.test(parsed.pathname)) {
-      const path = parsed.pathname.replace(/^\/(?:api\/)?uploads\//, '/uploads/');
-      return `/backend-media${path.slice("/uploads".length)}${parsed.search}${parsed.hash}`;
-    }
-    if (local) return `${BACKEND_ORIGIN}${parsed.pathname}${parsed.search}${parsed.hash}`;
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
-    return parsed.href;
-  } catch {
-    return '';
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
+    return url;
   }
+  return `${BACKEND_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
 export function getStoredToken(): string | null {
